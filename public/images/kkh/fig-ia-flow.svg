@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 190" width="1320" height="190" font-family="Instrument Sans, DengXian, PingFang SC, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="rgba(26,26,26,0.45)"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="#A6342B"/>
+    </marker>
+  </defs>
+
+  <rect width="1320" height="190" fill="#F8F5EE"/>
+
+  <!-- 顶部双域标尺（淡灰结构线，仅交棒分界用朱红） -->
+  <line x1="20" y1="28" x2="760" y2="28" stroke="rgba(26,26,26,0.24)" stroke-width="1.5"/>
+  <text x="20" y="20" font-size="12.5" font-weight="700" fill="rgba(26,26,26,0.87)">线上屏幕域 · 管理层 / 护士长桌面钻取（Read → Understand）</text>
+
+  <line x1="796" y1="28" x2="1300" y2="28" stroke="rgba(26,26,26,0.24)" stroke-width="1.5"/>
+  <text x="796" y="20" font-size="12.5" font-weight="700" fill="rgba(26,26,26,0.87)">线下纸面域 · 病区 5 分钟晨会执行（Act → Re-check）</text>
+
+  <!-- 屏纸交棒朱红竖界线（全图核心视觉锚点） -->
+  <line x1="778" y1="10" x2="778" y2="152" stroke="#A6342B" stroke-width="1.6" stroke-dasharray="4,3"/>
+
+  <!-- Node 0 -->
+  <rect x="20" y="40" width="180" height="106" fill="#EFEBE1" stroke="rgba(26,26,26,0.22)" stroke-width="1.2"/>
+  <text x="34" y="63" font-size="12" font-weight="700" fill="rgba(26,26,26,0.64)">数据源 · 隐私红线</text>
+  <text x="34" y="88" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">聚合 PREMs 周报</text>
+  <text x="34" y="112" font-size="12" fill="rgba(26,26,26,0.85)">禁用患者个人个例</text>
+  <text x="34" y="131" font-size="12" fill="rgba(26,26,26,0.85)">仅按科室 / 病区聚合</text>
+  <line x1="201" y1="93" x2="222" y2="93" stroke="rgba(26,26,26,0.42)" stroke-width="1.5" marker-end="url(#arr-g)"/>
+
+  <!-- Node 1 -->
+  <rect x="226" y="40" width="244" height="106" fill="#EFEBE1" stroke="rgba(26,26,26,0.24)" stroke-width="1.2"/>
+  <text x="240" y="63" font-size="12" font-weight="700" fill="rgba(26,26,26,0.87)">01 · 读数（10 秒首屏）</text>
+  <text x="240" y="88" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">单主 KPI + 基准 + 样本量</text>
+  <text x="240" y="112" font-size="12" fill="rgba(26,26,26,0.85)">4 项单栏联动筛选，同屏即时刷新</text>
+  <text x="240" y="131" font-size="12" fill="rgba(26,26,26,0.85)">先扫整体趋势，仅异常时向下钻取</text>
+  <line x1="471" y1="93" x2="492" y2="93" stroke="rgba(26,26,26,0.42)" stroke-width="1.5" marker-end="url(#arr-g)"/>
+
+  <!-- Node 2 -->
+  <rect x="496" y="40" width="264" height="106" fill="#EFEBE1" stroke="rgba(26,26,26,0.24)" stroke-width="1.2"/>
+  <text x="510" y="63" font-size="12" font-weight="700" fill="rgba(26,26,26,0.87)">02 · 归因（异动下钻验证）</text>
+  <text x="510" y="88" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">驱动因子 × 脱敏原话核验</text>
+  <text x="510" y="112" font-size="12" fill="rgba(26,26,26,0.85)">点击趋势低谷直达周期内患者原话</text>
+  <text x="510" y="131" font-size="12" font-weight="700" fill="#A6342B">强制护栏：相关性 ≠ 临床因果</text>
+  <line x1="761" y1="93" x2="792" y2="93" stroke="#A6342B" stroke-width="2" marker-end="url(#arr-r)"/>
+
+  <!-- Node 3: 屏纸交棒焦点（纯暖纸底 + 朱红框，零粉底填充） -->
+  <rect x="796" y="40" width="256" height="106" fill="#EFEBE1" stroke="#A6342B" stroke-width="1.8"/>
+  <text x="810" y="63" font-size="12" font-weight="700" fill="#A6342B">03 · 行动（屏幕退场，纸面接手）</text>
+  <text x="810" y="88" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">A5 晨会卡 + 单页行动清单</text>
+  <text x="810" y="112" font-size="12" fill="rgba(26,26,26,0.85)">正面单趋势 · 背面 30 秒开口话术</text>
+  <text x="810" y="131" font-size="12" fill="rgba(26,26,26,0.85)">每次晨会仅锁 1 动作与 1 责任人</text>
+  <line x1="1053" y1="93" x2="1074" y2="93" stroke="rgba(26,26,26,0.42)" stroke-width="1.5" marker-end="url(#arr-g)"/>
+
+  <!-- Node 4 -->
+  <rect x="1078" y="40" width="222" height="106" fill="rgba(26,26,26,0.88)"/>
+  <text x="1092" y="63" font-size="12" font-weight="700" fill="rgba(239,235,225,0.82)">04 · 复盘（30 天周期）</text>
+  <text x="1092" y="88" font-size="15" font-weight="700" fill="#EFEBE1">回看同一指标与原话</text>
+  <text x="1092" y="112" font-size="12" fill="rgba(239,235,225,0.88)">检验上一轮改进行动成效</text>
+  <text x="1092" y="131" font-size="12" fill="rgba(239,235,225,0.88)">进入下一周度管理闭环</text>
+
+  <!-- 底部 30 天回看闭环线（淡灰虚线 + 墨色字） -->
+  <path d="M1189,146 L1189,173 L348,173 L348,149" fill="none" stroke="rgba(26,26,26,0.34)" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arr-g)"/>
+  <rect x="572" y="161" width="394" height="22" fill="#F8F5EE"/>
+  <text x="769" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="rgba(26,26,26,0.85)">30 天后回看同一指标与原话变化，检验上一轮晨会行动是否生效</text>
+</svg>

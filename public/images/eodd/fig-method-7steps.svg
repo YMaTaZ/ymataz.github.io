@@ -1,0 +1,89 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 250" width="920" height="250" font-family="Instrument Sans, DengXian, PingFang SC, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="rgba(26,26,26,0.45)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="#A6342B"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="250" fill="#F8F5EE"/>
+
+  <!-- 三阶段顶部标尺（统一淡灰结构线，仅阶段三强调） -->
+  <line x1="20" y1="28" x2="254" y2="28" stroke="rgba(26,26,26,0.22)" stroke-width="1.5"/>
+  <text x="20" y="20" font-size="12" font-weight="700" fill="rgba(26,26,26,0.64)">阶段一 · 立基（1–2）</text>
+
+  <line x1="274" y1="28" x2="646" y2="28" stroke="rgba(26,26,26,0.28)" stroke-width="1.5"/>
+  <text x="274" y="20" font-size="12" font-weight="700" fill="rgba(26,26,26,0.87)">阶段二 · 角色与规则编排（3–5）</text>
+
+  <line x1="666" y1="28" x2="900" y2="28" stroke="#A6342B" stroke-width="2"/>
+  <text x="666" y="20" font-size="12" font-weight="700" fill="#A6342B">阶段三 · 轨迹与人工复核（6–7）</text>
+
+  <!-- Step 1 -->
+  <rect x="20" y="42" width="110" height="148" fill="#EFEBE1" stroke="rgba(26,26,26,0.22)" stroke-width="1.2"/>
+  <text x="32" y="68" font-size="18" font-weight="700" fill="rgba(26,26,26,0.64)">01</text>
+  <text x="32" y="96" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">界定决策</text>
+  <text x="32" y="116" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">情境</text>
+  <text x="32" y="144" font-size="11.5" fill="rgba(26,26,26,0.85)">利益方 · 风险</text>
+  <text x="32" y="162" font-size="11.5" fill="rgba(26,26,26,0.85)">监督模式要求</text>
+  <line x1="131" y1="116" x2="142" y2="116" stroke="rgba(26,26,26,0.42)" stroke-width="1.4" marker-end="url(#arr-g)"/>
+
+  <!-- Step 2 -->
+  <rect x="144" y="42" width="110" height="148" fill="#EFEBE1" stroke="rgba(26,26,26,0.22)" stroke-width="1.2"/>
+  <text x="156" y="68" font-size="18" font-weight="700" fill="rgba(26,26,26,0.64)">02</text>
+  <text x="156" y="96" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">决策任务</text>
+  <text x="156" y="116" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">拆解</text>
+  <text x="156" y="144" font-size="11.5" fill="rgba(26,26,26,0.85)">拆分为可独立</text>
+  <text x="156" y="162" font-size="11.5" fill="rgba(26,26,26,0.85)">校验的子判断</text>
+  <line x1="255" y1="116" x2="271" y2="116" stroke="rgba(26,26,26,0.42)" stroke-width="1.4" marker-end="url(#arr-g)"/>
+
+  <!-- Step 3 -->
+  <rect x="274" y="42" width="114" height="148" fill="#EFEBE1" stroke="rgba(26,26,26,0.26)" stroke-width="1.3"/>
+  <text x="286" y="68" font-size="18" font-weight="700" fill="rgba(26,26,26,0.87)">03</text>
+  <text x="286" y="96" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">智能体</text>
+  <text x="286" y="116" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">角色分配</text>
+  <text x="286" y="144" font-size="11.5" fill="rgba(26,26,26,0.85)">推理 / 校验</text>
+  <text x="286" y="162" font-size="11.5" fill="rgba(26,26,26,0.85)">伦理 / 解释者</text>
+  <line x1="389" y1="116" x2="401" y2="116" stroke="rgba(26,26,26,0.42)" stroke-width="1.4" marker-end="url(#arr-g)"/>
+
+  <!-- Step 4 -->
+  <rect x="403" y="42" width="114" height="148" fill="#EFEBE1" stroke="rgba(26,26,26,0.26)" stroke-width="1.3"/>
+  <text x="415" y="68" font-size="18" font-weight="700" fill="rgba(26,26,26,0.87)">04</text>
+  <text x="415" y="96" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">显性编排</text>
+  <text x="415" y="116" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">规则</text>
+  <text x="415" y="144" font-size="11.5" fill="rgba(26,26,26,0.85)">时序 · 数据流</text>
+  <text x="415" y="162" font-size="11.5" fill="rgba(26,26,26,0.90)" font-weight="700">人工介入阈值</text>
+  <line x1="518" y1="116" x2="530" y2="116" stroke="rgba(26,26,26,0.42)" stroke-width="1.4" marker-end="url(#arr-g)"/>
+
+  <!-- Step 5 -->
+  <rect x="532" y="42" width="114" height="148" fill="#EFEBE1" stroke="rgba(26,26,26,0.26)" stroke-width="1.3"/>
+  <text x="544" y="68" font-size="18" font-weight="700" fill="rgba(26,26,26,0.87)">05</text>
+  <text x="544" y="96" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">结论综合</text>
+  <text x="544" y="116" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">与冲突保留</text>
+  <text x="544" y="144" font-size="11.5" fill="rgba(26,26,26,0.85)">汇总建议但</text>
+  <text x="544" y="162" font-size="11.5" fill="rgba(26,26,26,0.85)">不抹平分歧</text>
+  <line x1="647" y1="116" x2="663" y2="116" stroke="#A6342B" stroke-width="1.6" marker-end="url(#arr-red)"/>
+
+  <!-- Step 6 -->
+  <rect x="666" y="42" width="110" height="148" fill="#EFEBE1" stroke="#A6342B" stroke-width="1.6"/>
+  <text x="678" y="68" font-size="18" font-weight="700" fill="#A6342B">06</text>
+  <text x="678" y="96" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">生成四字段</text>
+  <text x="678" y="116" font-size="15" font-weight="700" fill="rgba(26,26,26,0.90)">决策轨迹</text>
+  <text x="678" y="144" font-size="11.5" fill="rgba(26,26,26,0.85)">日志 / 角色</text>
+  <text x="678" y="162" font-size="11.5" fill="rgba(26,26,26,0.85)">假设 / 置信度</text>
+  <line x1="777" y1="116" x2="788" y2="116" stroke="#A6342B" stroke-width="1.6" marker-end="url(#arr-red)"/>
+
+  <!-- Step 7（深墨收口，克制不用大块朱红底） -->
+  <rect x="790" y="42" width="110" height="148" fill="rgba(26,26,26,0.88)"/>
+  <text x="802" y="68" font-size="18" font-weight="700" fill="#EFEBE1">07</text>
+  <text x="802" y="96" font-size="15" font-weight="700" fill="#EFEBE1">人工复核</text>
+  <text x="802" y="116" font-size="15" font-weight="700" fill="#EFEBE1">与驳回介入</text>
+  <text x="802" y="144" font-size="11.5" fill="rgba(239,235,225,0.88)">定位薄弱环节</text>
+  <text x="802" y="162" font-size="11.5" fill="rgba(239,235,225,0.88)">采纳或驳回</text>
+
+  <!-- 底部反馈回环（淡灰虚线，保持克制） -->
+  <path d="M845,190 L845,224 L75,224 L75,193" fill="none" stroke="rgba(26,26,26,0.34)" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arr-g)"/>
+  <rect x="320" y="212" width="280" height="24" fill="#F8F5EE"/>
+  <text x="460" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="rgba(26,26,26,0.85)">人工复核发现反哺编排规则迭代（DSR 闭环）</text>
+</svg>

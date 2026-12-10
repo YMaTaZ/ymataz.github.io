@@ -1,0 +1,50 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 205" width="920" height="205" font-family="Instrument Sans, DengXian, PingFang SC, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="rgba(26,26,26,0.48)"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="205" fill="#F8F5EE"/>
+
+  <!-- 四个结构化必填字段卡片（仅「字段 C 显性假设」唯一朱红聚焦） -->
+  <rect x="20" y="16" width="208" height="114" fill="#EFEBE1" stroke="rgba(26,26,26,0.22)" stroke-width="1.2"/>
+  <rect x="20" y="16" width="208" height="3" fill="rgba(26,26,26,0.28)"/>
+  <text x="34" y="42" font-size="12" font-weight="700" fill="rgba(26,26,26,0.87)">字段 A · 推理日志</text>
+  <text x="34" y="68" font-size="13.5" font-weight="700" fill="rgba(26,26,26,0.90)">按时序记录每步依据</text>
+  <text x="34" y="90" font-size="12" fill="rgba(26,26,26,0.85)">输入证据 → 推理链 → 结论</text>
+  <text x="34" y="112" font-size="11.5" font-weight="700" fill="rgba(26,26,26,0.64)">交互：默认折叠，可按步展开</text>
+
+  <rect x="244" y="16" width="208" height="114" fill="#EFEBE1" stroke="rgba(26,26,26,0.22)" stroke-width="1.2"/>
+  <rect x="244" y="16" width="208" height="3" fill="rgba(26,26,26,0.28)"/>
+  <text x="258" y="42" font-size="12" font-weight="700" fill="rgba(26,26,26,0.87)">字段 B · 角色贡献</text>
+  <text x="258" y="68" font-size="13.5" font-weight="700" fill="rgba(26,26,26,0.90)">显式标注各智能体职责</text>
+  <text x="258" y="90" font-size="12" fill="rgba(26,26,26,0.85)">谁提出建议 · 谁校验 · 谁审伦理</text>
+  <text x="258" y="112" font-size="11.5" font-weight="700" fill="rgba(26,26,26,0.64)">交互：按角色筛选跳读</text>
+
+  <rect x="468" y="16" width="208" height="114" fill="#EFEBE1" stroke="#A6342B" stroke-width="1.6"/>
+  <rect x="468" y="16" width="208" height="4" fill="#A6342B"/>
+  <text x="482" y="42" font-size="12" font-weight="700" fill="#A6342B">字段 C · 显性假设（关键驳回点）</text>
+  <text x="482" y="68" font-size="13.5" font-weight="700" fill="rgba(26,26,26,0.90)">暴露结论成立的前提条件</text>
+  <text x="482" y="90" font-size="12" fill="rgba(26,26,26,0.85)">允许人工直接质疑某条前提</text>
+  <text x="482" y="112" font-size="11.5" font-weight="700" fill="#A6342B">交互：假设不成立即标红</text>
+
+  <rect x="692" y="16" width="208" height="114" fill="#EFEBE1" stroke="rgba(26,26,26,0.22)" stroke-width="1.2"/>
+  <rect x="692" y="16" width="208" height="3" fill="rgba(26,26,26,0.28)"/>
+  <text x="706" y="42" font-size="12" font-weight="700" fill="rgba(26,26,26,0.87)">字段 D · 置信度评分</text>
+  <text x="706" y="68" font-size="13.5" font-weight="700" fill="rgba(26,26,26,0.90)">每步自评确定性与薄弱点</text>
+  <text x="706" y="90" font-size="12" fill="rgba(26,26,26,0.85)">低置信度自动前置提示复核</text>
+  <text x="706" y="112" font-size="11.5" font-weight="700" fill="rgba(26,26,26,0.64)">交互：一键直达风险节点</text>
+
+  <!-- 汇流线（淡灰结构线） -->
+  <line x1="124" y1="130" x2="124" y2="148" stroke="rgba(26,26,26,0.28)" stroke-width="1.3"/>
+  <line x1="348" y1="130" x2="348" y2="148" stroke="rgba(26,26,26,0.28)" stroke-width="1.3"/>
+  <line x1="572" y1="130" x2="572" y2="148" stroke="rgba(26,26,26,0.28)" stroke-width="1.3"/>
+  <line x1="796" y1="130" x2="796" y2="148" stroke="rgba(26,26,26,0.28)" stroke-width="1.3"/>
+  <line x1="124" y1="148" x2="796" y2="148" stroke="rgba(26,26,26,0.28)" stroke-width="1.3"/>
+  <line x1="460" y1="148" x2="460" y2="160" stroke="rgba(26,26,26,0.48)" stroke-width="1.6" marker-end="url(#arr-g)"/>
+
+  <!-- 底部人工复核落点 -->
+  <rect x="190" y="162" width="540" height="32" fill="rgba(26,26,26,0.88)"/>
+  <text x="460" y="183" text-anchor="middle" font-size="13.5" font-weight="700" fill="#EFEBE1">汇入人工监督界面：快速跳读 · 质疑假设 · 追责审计（不增加脑力负担）</text>
+</svg>

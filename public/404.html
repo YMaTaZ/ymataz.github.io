@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting…</title>
+    <script>
+      (function () {
+        var fullPath =
+          window.location.pathname + window.location.search + window.location.hash;
+        sessionStorage.setItem("portfolio_spa_redirect", fullPath);
+        var segments = window.location.pathname.split("/").filter(Boolean);
+        var rootUrl = window.location.origin + "/";
+        if (
+          segments.length > 1 &&
+          segments[0] !== "work" &&
+          segments[0] !== "about"
+        ) {
+          rootUrl = window.location.origin + "/" + segments[0] + "/";
+        }
+        window.location.replace(rootUrl);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
