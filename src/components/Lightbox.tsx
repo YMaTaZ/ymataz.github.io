@@ -14,6 +14,7 @@ import {
   ArrowsOut,
   X,
 } from "@phosphor-icons/react";
+import { useSmoothScroll } from "./spatial/SmoothScrollProvider";
 
 export interface LightboxImageItem {
   src: string;
@@ -37,6 +38,7 @@ export function useLightbox() {
 }
 
 export function LightboxProvider({ children }: { children: ReactNode }) {
+  const { stop, start } = useSmoothScroll();
   const [gallery, setGallery] = useState<LightboxImageItem[]>([]);
   const [index, setIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -79,6 +81,7 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isOpen) return;
+    stop();
     closeBtnRef.current?.focus();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -100,8 +103,9 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      start();
     };
-  }, [isOpen, gallery.length, closeLightbox, showPrev, showNext]);
+  }, [isOpen, gallery.length, closeLightbox, showPrev, showNext, stop, start]);
 
   const current = gallery[index];
 
@@ -184,6 +188,7 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
           </div>
 
           <div
+            data-lenis-prevent
             className={`flex-1 min-h-0 p-4 sm:p-8 flex ${
               actualSize
                 ? "overflow-auto items-start justify-center"

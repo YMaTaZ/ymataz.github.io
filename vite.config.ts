@@ -8,11 +8,13 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     base: env.VITE_BASE_PATH || "/",
     build: {
+      chunkSizeWarningLimit: 600,
       rollupOptions: {
         output: {
           manualChunks: {
             "vendor-react": ["react", "react-dom", "react-router"],
             "vendor-gsap": ["gsap", "@gsap/react"],
+            "vendor-three": ["three"],
           },
         },
       },

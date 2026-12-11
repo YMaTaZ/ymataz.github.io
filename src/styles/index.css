@@ -30,6 +30,11 @@
   --color-plate: #F8F5EE;
   --color-stage-dark: #1A1A1A;
 
+  --color-hall: #141311;
+  --color-hall-elev: #1F1D1A;
+  --color-manila: #D8C7A6;
+  --color-manila-edge: #BBA67E;
+
   --color-ink-title: #21201E;
   --color-ink-sub: #2C2B28;
   --color-ink-body: #353430;
@@ -37,6 +42,7 @@
 
   --color-accent: #A6342B;
   --color-accent-hover: #8C2A22;
+  --color-accent-dark: #E05246;
   --color-accent-tint: rgba(166, 52, 43, 0.065);
 
   --color-rule: #C3BEB2;
@@ -115,12 +121,146 @@
   }
 }
 
+/* Lenis smooth scroll base rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
 .prose-measure {
   max-width: 36em;
+}
+
+/* Diegetic architectural planes embedded inside spatial worlds */
+.world-plane-light {
+  background-color: rgba(239, 235, 225, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid #C3BEB2;
+  color: #353430;
+  --color-ink-title: #21201E;
+  --color-ink-sub: #2C2B28;
+  --color-ink-body: #353430;
+  --color-ink-muted: #57544D;
+  --color-rule: #C3BEB2;
+  --color-rule-mid: #D1CCC0;
+  --color-rule-soft: #DDD8CC;
+}
+
+.world-plane-dark {
+  background-color: rgba(20, 19, 17, 0.90);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(239, 235, 225, 0.2);
+  color: #E6E1D5;
+  --color-ink-title: #EFEBE1;
+  --color-ink-sub: #E6E1D5;
+  --color-ink-body: #DCD7CC;
+  --color-ink-muted: #B8B2A6;
+  --color-rule: rgba(239, 235, 225, 0.24);
+  --color-rule-mid: rgba(239, 235, 225, 0.20);
+  --color-rule-soft: rgba(239, 235, 225, 0.14);
+}
+
+/* Safe high-contrast vermilion (#E05246 = 4.83:1 on #141311) for text/borders on dark planes */
+.world-plane-dark .text-accent {
+  color: #E05246;
+}
+
+.world-plane-dark .border-accent {
+  border-color: #E05246;
+}
+
+.world-plane-dark .border-t-accent {
+  border-top-color: #E05246;
+}
+
+.world-plane-dark .border-l-accent {
+  border-left-color: #E05246;
+}
+
+.world-plane-dark .swiss-link:hover {
+  color: #E05246;
+  text-decoration-color: #E05246;
+}
+
+.world-plane-dark .swiss-btn-secondary {
+  color: #EFEBE1;
+  border-color: rgba(239, 235, 225, 0.55);
+}
+
+.world-plane-dark .swiss-btn-secondary:hover {
+  background-color: #EFEBE1;
+  color: #141311;
+  border-color: #EFEBE1;
+}
+
+.world-plane-dark :focus-visible {
+  outline: 2px solid #EFEBE1;
+  outline-offset: 2px;
+}
+
+.world-plane-dark .bg-ink-title.text-paper {
+  color: #141311;
+}
+
+/* Preserve light-paper contrast when crisp cream plate/card surfaces sit inside a dark world plane */
+.world-plane-dark .bg-plate,
+.world-plane-dark .bg-paper,
+.world-plane-dark .bg-paper-alt,
+.world-plane-dark .bg-paper\/95,
+.world-plane-dark .bg-paper\/90,
+.world-plane-dark .paper-sheet {
+  --color-ink-title: #21201E;
+  --color-ink-sub: #2C2B28;
+  --color-ink-body: #353430;
+  --color-ink-muted: #57544D;
+  --color-rule: #C3BEB2;
+  --color-rule-mid: #D1CCC0;
+  --color-rule-soft: #DDD8CC;
+  color: #353430;
+}
+
+.world-plane-dark .bg-plate .text-accent,
+.world-plane-dark .bg-paper .text-accent,
+.world-plane-dark .bg-paper-alt .text-accent,
+.world-plane-dark .paper-sheet .text-accent {
+  color: #A6342B;
+}
+
+.world-plane-dark .bg-plate .border-accent,
+.world-plane-dark .bg-paper .border-accent,
+.world-plane-dark .paper-sheet .border-accent {
+  border-color: #A6342B;
+}
+
+.paper-sheet {
+  background-color: var(--color-plate);
+  color: #353430;
+  border: 1px solid #C3BEB2;
+  --color-ink-title: #21201E;
+  --color-ink-sub: #2C2B28;
+  --color-ink-body: #353430;
+  --color-ink-muted: #57544D;
+  --color-rule: #C3BEB2;
+  --color-rule-mid: #D1CCC0;
+  --color-rule-soft: #DDD8CC;
 }
 
 .swiss-link {

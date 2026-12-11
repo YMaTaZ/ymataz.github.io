@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
 import { AnnotatedPlate, type PinItem } from "../components/AnnotatedPlate";
-import { CaseLayout, type ChapterItem } from "../components/CaseLayout";
+import {
+  CaseWorldLayout,
+  type ChapterItem,
+} from "../components/spatial/CaseWorldLayout";
 import { DecisionCard } from "../components/DecisionCard";
 import { Plate } from "../components/Plate";
 import { getProjectBySlug } from "../data/projects";
+import { CASE_WORLDS } from "../data/worlds";
 
 const CHAPTERS: ChapterItem[] = [
   { id: "kkh-blockers", label: "四道落地死结" },
@@ -151,8 +155,10 @@ export function KkhCasePage() {
   const currentFrame = STORYBOARD_FRAMES[frameIdx];
 
   return (
-    <CaseLayout
+    <CaseWorldLayout
       project={project}
+      world={CASE_WORLDS.kkh}
+      heroId="kkh-hero"
       headline="真难点不在采集患者数据，而在一线读不动、用不上。"
       lead="新加坡 KK 妇幼医院（KKH）实习项目，旨在将每周回收的患者体验问卷（PREMs / HCAHPS）重构为面向管理层与病区一线的新版看板与晨会工具包。核心难题是原有 BI 报表沦为无人翻阅的死数据，我们必须在医院隐私红线内逐一破除四道落地死结。"
       heroCaption="改版后 · 量化洞察首屏（脱敏原型界面）"
@@ -182,7 +188,7 @@ export function KkhCasePage() {
       ]}
     >
       {/* Chapter 1 */}
-      <section id="kkh-blockers" className="scroll-mt-24">
+      <section id="kkh-blockers" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           四道落地死结：为何原有 BI 无人翻阅
         </h2>
@@ -232,7 +238,7 @@ export function KkhCasePage() {
       </section>
 
       {/* Chapter 2 */}
-      <section id="kkh-research" className="scroll-mt-24">
+      <section id="kkh-research" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
             突破单看板思维：用两场深访与 AI 发散收敛五方案
@@ -350,7 +356,7 @@ export function KkhCasePage() {
       </section>
 
       {/* Chapter 3 */}
-      <section id="kkh-ia" className="scroll-mt-24">
+      <section id="kkh-ia" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           用「读数 → 归因 → 行动 → 复盘」一条动线，替代图表墙
         </h2>
@@ -391,7 +397,7 @@ export function KkhCasePage() {
       </section>
 
       {/* Chapter 4 */}
-      <section id="kkh-ui" className="scroll-mt-24">
+      <section id="kkh-ui" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           改版前后对比与交付界面：从多图过载到单一焦点
         </h2>
@@ -446,7 +452,7 @@ export function KkhCasePage() {
       </section>
 
       {/* Chapter 5 */}
-      <section id="kkh-guide" className="scroll-mt-24">
+      <section id="kkh-guide" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           破解「线上看得到、晨会带不走」：四人团队共创可打印指南
         </h2>
@@ -469,7 +475,7 @@ export function KkhCasePage() {
       </section>
 
       {/* Chapter 6: Interactive 7-frame Storyboard Viewer */}
-      <section id="kkh-storyboard" className="scroll-mt-24">
+      <section id="kkh-storyboard" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           七帧场景分镜与诚实复盘：屏幕在何时退场，纸面在何时接手
         </h2>
@@ -597,6 +603,6 @@ export function KkhCasePage() {
           </div>
         </div>
       </section>
-    </CaseLayout>
+    </CaseWorldLayout>
   );
 }

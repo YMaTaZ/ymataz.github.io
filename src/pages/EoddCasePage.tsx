@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { CaretDown, CaretRight } from "@phosphor-icons/react";
 import { AnnotatedPlate, type PinItem } from "../components/AnnotatedPlate";
-import { CaseLayout, type ChapterItem } from "../components/CaseLayout";
+import {
+  CaseWorldLayout,
+  type ChapterItem,
+} from "../components/spatial/CaseWorldLayout";
 import { DecisionCard } from "../components/DecisionCard";
 import { Plate } from "../components/Plate";
 import { getProjectBySlug } from "../data/projects";
+import { CASE_WORLDS } from "../data/worlds";
 
 const CHAPTERS: ChapterItem[] = [
   { id: "eodd-method", label: "七步法与四字段轨迹" },
@@ -91,8 +95,10 @@ export function EoddCasePage() {
   const [openStep, setOpenStep] = useState<string>("step-2");
 
   return (
-    <CaseLayout
+    <CaseWorldLayout
       project={project}
+      world={CASE_WORLDS.eodd}
+      heroId="eodd-hero"
       headline="难点不在多吐解释，而在让专家敢审、能反驳。"
       lead="EODD 是面向自动驾驶、AR/VR 等高风险场景的可解释多智能体决策界面研究。核心难题在于：黑盒直接给答案容易导致盲信或彻底弃用，而把 20 余步推理全展平又会拖垮脑力。我们通过七步设计法与「四字段可跳读轨迹」打通高追责场景下的人工复核。"
       heroCaption="「打开黑盒」交互阅读站（个人重制）：剖开四角色职责卡与局部轨迹"
@@ -122,7 +128,7 @@ export function EoddCasePage() {
       ]}
     >
       {/* Chapter 1 */}
-      <section id="eodd-method" className="scroll-mt-24">
+      <section id="eodd-method" className="scroll-mt-24 world-plane-dark p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           七步、四角色、一条可审计的四字段决策轨迹
         </h2>
@@ -148,7 +154,7 @@ export function EoddCasePage() {
       </section>
 
       {/* Chapter 2 */}
-      <section id="eodd-decisions" className="scroll-mt-24">
+      <section id="eodd-decisions" className="scroll-mt-24 world-plane-dark p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           拆解可解释 AI 的三个交互死结，把黑盒变成可审计节点
         </h2>
@@ -199,7 +205,7 @@ export function EoddCasePage() {
       </section>
 
       {/* Chapter 3: Interactive EODD Blackbox vs Trace Accordion Demo */}
-      <section id="eodd-simulator" className="scroll-mt-24">
+      <section id="eodd-simulator" className="scroll-mt-24 world-plane-dark p-5 sm:p-7 lg:p-9">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
             原位机制体验：单体黑盒 vs 四字段可跳读轨迹
@@ -209,10 +215,10 @@ export function EoddCasePage() {
           </span>
         </div>
 
-        <div className="mt-5 border border-ink-title bg-stage-dark text-paper p-5 sm:p-6 dark-surface">
+        <div className="mt-5 border border-rule bg-stage-dark text-paper p-5 sm:p-6 dark-surface">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-paper/15">
             <div>
-              <div className="text-[13px] text-paper/70">
+              <div className="text-[13px] text-paper/75">
                 场景示例 · 城市路口多障碍紧急避让建议
               </div>
               <div className="text-[18px] font-bold text-paper mt-0.5">
@@ -232,7 +238,7 @@ export function EoddCasePage() {
                 className={`min-h-[44px] px-4 text-[14px] font-bold cursor-pointer transition-colors ${
                   demoMode === "blackbox"
                     ? "bg-paper text-stage-dark"
-                    : "bg-transparent text-paper/80 hover:text-paper"
+                    : "bg-transparent text-paper/85 hover:text-paper"
                 }`}
               >
                 对照基线 · 单体黑盒
@@ -244,7 +250,7 @@ export function EoddCasePage() {
                 className={`min-h-[44px] px-4 text-[14px] font-bold cursor-pointer transition-colors ${
                   demoMode === "eodd"
                     ? "bg-accent text-paper"
-                    : "bg-transparent text-paper/80 hover:text-paper"
+                    : "bg-transparent text-paper/85 hover:text-paper"
                 }`}
               >
                 EODD · 四字段轨迹
@@ -255,11 +261,11 @@ export function EoddCasePage() {
           {demoMode === "blackbox" ? (
             <div className="py-8 space-y-4">
               <div className="border border-paper/20 bg-paper/5 p-5">
-                <div className="text-[13px] text-paper/65">系统唯一输出</div>
+                <div className="text-[13px] text-paper/75">系统唯一输出</div>
                 <p className="mt-2 text-[16px] font-bold text-paper">
                   “建议执行线性减速制动，不建议向左变道。”
                 </p>
-                <p className="mt-3 text-[14px] text-paper/75">
+                <p className="mt-3 text-[14px] text-paper/80">
                   无推理步骤、无前提假设、无局部置信度评分 —— 高风险决策者只能整单接受（盲信）或整单否定（弃用）。
                 </p>
               </div>
@@ -292,7 +298,7 @@ export function EoddCasePage() {
                         <span className="text-[14px] font-bold text-paper">
                           {step.role}
                         </span>
-                        <span className="text-[14px] text-paper/80">
+                        <span className="text-[14px] text-paper/85">
                           — {step.summary}
                         </span>
                       </div>
@@ -317,10 +323,10 @@ export function EoddCasePage() {
                           className={
                             step.lowConfidence
                               ? "text-paper font-bold border-l-2 border-accent pl-3"
-                              : "text-paper/80"
+                              : "text-paper/85"
                           }
                         >
-                          <b>显性假设：</b>
+                          <b className="text-paper">显性假设：</b>
                           {step.assumption}
                         </p>
                       </div>
@@ -334,7 +340,7 @@ export function EoddCasePage() {
       </section>
 
       {/* Chapter 4: Triangulated Empirical Evidence */}
-      <section id="eodd-evidence" className="scroll-mt-24">
+      <section id="eodd-evidence" className="scroll-mt-24 world-plane-dark p-5 sm:p-7 lg:p-9">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
             三轮实证：可解释性大幅跃升，且未增加心理负担
@@ -420,10 +426,10 @@ export function EoddCasePage() {
                     <span className="w-16 text-[13px] font-bold text-ink-title shrink-0">
                       EODD
                     </span>
-                    <div className="flex-1 h-4 bg-paper-alt border border-rule-soft">
+                    <div className="flex-1 h-4 bg-hall-elev border border-rule-soft">
                       <div
                         className={`h-full ${
-                          item.highlight ? "bg-accent" : "bg-ink-title"
+                          item.highlight ? "bg-accent-dark" : "bg-[#EFEBE1]"
                         }`}
                         style={{ width: `${(item.eodd / 7) * 100}%` }}
                       />
@@ -437,9 +443,9 @@ export function EoddCasePage() {
                     <span className="w-16 text-[13px] text-ink-muted shrink-0">
                       黑盒基线
                     </span>
-                    <div className="flex-1 h-3 bg-paper-alt border border-rule-soft">
+                    <div className="flex-1 h-3 bg-hall-elev border border-rule-soft">
                       <div
-                        className="h-full bg-rule"
+                        className="h-full bg-[#7A756B]"
                         style={{ width: `${(item.baseline / 7) * 100}%` }}
                       />
                     </div>
@@ -472,6 +478,6 @@ export function EoddCasePage() {
           </div>
         </div>
       </section>
-    </CaseLayout>
+    </CaseWorldLayout>
   );
 }

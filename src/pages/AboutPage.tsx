@@ -8,13 +8,52 @@ import {
   PROFILE,
 } from "../data/profile";
 import { PROJECTS } from "../data/projects";
+import { ARCHIVE_ASSETS } from "../data/worlds";
 
 export function AboutPage() {
   return (
     <div className="pt-14">
-      <section className="border-b border-rule bg-paper">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-12 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      {/* Scene 4: Archival Registry Desk */}
+      <section className="relative overflow-hidden border-b border-rule bg-paper">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none select-none"
+        >
+          <img
+            src={ARCHIVE_ASSETS.inspectDesk}
+            alt=""
+            loading="eager"
+            decoding="async"
+            className="w-full h-full object-cover object-center opacity-22"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(239,235,225,0.88) 0%, rgba(239,235,225,0.93) 48%, #EFEBE1 100%)",
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-10 lg:py-16">
+          {/* Registry Desk Archival Stamp Bar */}
+          <div className="mb-8 pb-3 border-b border-ink-title/30 flex flex-wrap items-center justify-between gap-3 text-[13px] font-bold tabular-nums">
+            <div className="flex items-center gap-2.5 text-ink-title">
+              <span
+                className="inline-block w-2 h-2 bg-accent shrink-0"
+                aria-hidden="true"
+              />
+              <span>SCENE 04 · 档案登记台</span>
+              <span className="text-ink-muted font-mono">
+                ARCHIVAL REGISTRY DESK
+              </span>
+            </div>
+            <div className="text-ink-muted font-mono">
+              YY-2026 · 能力闭环与边界核验
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-7">
               <div className="text-[14px] font-bold text-ink-muted">
                 个人定位与能力闭环
@@ -27,7 +66,7 @@ export function AboutPage() {
               </p>
             </div>
 
-            <div className="lg:col-span-5 border-t-[2px] border-accent pt-4 flex flex-col gap-4">
+            <div className="lg:col-span-5 paper-sheet border-t-[2px] border-t-accent p-5 flex flex-col gap-4">
               <div>
                 <div className="text-[13px] font-bold text-ink-muted">
                   学历与意向
@@ -53,7 +92,7 @@ export function AboutPage() {
           </div>
 
           {/* 4 Capability Pillars */}
-          <div className="mt-12 pt-8 border-t border-rule grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="mt-12 world-plane-light p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {CAPABILITIES.map((cap) => (
               <div
                 key={cap.code}
@@ -82,7 +121,7 @@ export function AboutPage() {
           </div>
 
           {/* AI Collaboration Loop Strip */}
-          <div className="mt-8 border-y border-rule py-3.5 flex flex-wrap items-center justify-between gap-4 text-[14px]">
+          <div className="mt-8 border-y border-rule bg-paper/85 px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 text-[14px]">
             <span className="font-bold text-ink-title">AI 协作与工程交付</span>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-ink-body">
               <span>
@@ -203,7 +242,7 @@ export function AboutPage() {
                   key={doc.id}
                   href={doc.href}
                   download={doc.filename}
-                  className="border border-ink-title bg-plate p-4 flex items-center justify-between gap-4 hover:border-accent hover:bg-paper transition-colors"
+                  className="paper-sheet border border-ink-title p-4 flex items-center justify-between gap-4 hover:border-accent hover:bg-paper transition-colors"
                 >
                   <div>
                     <div className="text-[16px] font-bold text-ink-title">

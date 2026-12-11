@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { CheckSquare, Square } from "@phosphor-icons/react";
-import { CaseLayout, type ChapterItem } from "../components/CaseLayout";
+import {
+  CaseWorldLayout,
+  type ChapterItem,
+} from "../components/spatial/CaseWorldLayout";
 import { DESIGN_TOKENS_AUDIT } from "../data/profile";
 import { getProjectBySlug } from "../data/projects";
+import { CASE_WORLDS } from "../data/worlds";
 
 const CHAPTERS: ChapterItem[] = [
   { id: "md-pipeline", label: "七步四门禁流水线" },
@@ -109,8 +113,10 @@ export function MinimalDesignCasePage() {
   };
 
   return (
-    <CaseLayout
+    <CaseWorldLayout
       project={project}
+      world={CASE_WORLDS["minimal-design"]}
+      heroId="md-hero"
       headline="把审美写成硬门禁：既对齐研发，更管住 AI 出图。"
       lead="独立开源的人机共用前端与 UI 决策规则库（18,974 字符 · 13 节 · 166 色实测色板 · 18 次提交）。无论研设协同还是 AI 直接生成页面，都容易因缺硬标准而滑向泛滥样板页；通过七步流水线与四道硬门禁，把主观审美转成 AI 与前端必须遵守的可拒阈值。"
       heroCaption="由同一规则体系约束建成的 KKH 工具站入口页；本作品集网站亦为该规则库的完整实践自证"
@@ -140,7 +146,7 @@ export function MinimalDesignCasePage() {
       ]}
     >
       {/* Chapter 1: Interactive 7-step 4-gate pipeline */}
-      <section id="md-pipeline" className="scroll-mt-24">
+      <section id="md-pipeline" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
             七步流水线与四道硬门禁（点击任意步骤展开判退规则）
@@ -215,7 +221,7 @@ export function MinimalDesignCasePage() {
       </section>
 
       {/* Chapter 2: Thresholds & Interactive WCAG Swatch Meter */}
-      <section id="md-thresholds" className="scroll-mt-24">
+      <section id="md-thresholds" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           每个数字后面都有一个「为什么」：硬阈值与实测色阶
         </h2>
@@ -297,7 +303,7 @@ export function MinimalDesignCasePage() {
       </section>
 
       {/* Chapter 3: Interactive Anti-Pattern Lab */}
-      <section id="md-antipatterns" className="scroll-mt-24">
+      <section id="md-antipatterns" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
@@ -555,7 +561,7 @@ export function MinimalDesignCasePage() {
       </section>
 
       {/* Chapter 4: 9 Checks Interactive Grid */}
-      <section id="md-checklist" className="scroll-mt-24">
+      <section id="md-checklist" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
             验收九查清单（{checkedItems.length} / 9 项已在当前网站实时通过）
@@ -606,6 +612,6 @@ export function MinimalDesignCasePage() {
           })}
         </div>
       </section>
-    </CaseLayout>
+    </CaseWorldLayout>
   );
 }

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Link, Route, Routes } from "react-router";
+import { SmoothScrollProvider } from "./components/spatial/SmoothScrollProvider";
 import { LightboxProvider } from "./components/Lightbox";
 import { InspectorProvider } from "./components/SwissInspector";
 import { Layout } from "./components/Layout";
@@ -58,30 +59,32 @@ function NotFoundPage() {
 export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <InspectorProvider>
-        <LightboxProvider>
-          <Layout>
-            <Suspense fallback={<RouteFallback />}>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/work/kkh" element={<KkhCasePage />} />
-                <Route path="/work/eodd" element={<EoddCasePage />} />
-                <Route
-                  path="/work/minimal-design"
-                  element={<MinimalDesignCasePage />}
-                />
-                <Route
-                  path="/work/cyber-newspaper"
-                  element={<DigestCasePage />}
-                />
-                <Route path="/work/pet-bench" element={<ChairCasePage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-          </Layout>
-        </LightboxProvider>
-      </InspectorProvider>
+      <SmoothScrollProvider>
+        <InspectorProvider>
+          <LightboxProvider>
+            <Layout>
+              <Suspense fallback={<RouteFallback />}>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/work/kkh" element={<KkhCasePage />} />
+                  <Route path="/work/eodd" element={<EoddCasePage />} />
+                  <Route
+                    path="/work/minimal-design"
+                    element={<MinimalDesignCasePage />}
+                  />
+                  <Route
+                    path="/work/cyber-newspaper"
+                    element={<DigestCasePage />}
+                  />
+                  <Route path="/work/pet-bench" element={<ChairCasePage />} />
+                  <Route path="/about" element={<AboutPage />} />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+              </Suspense>
+            </Layout>
+          </LightboxProvider>
+        </InspectorProvider>
+      </SmoothScrollProvider>
     </BrowserRouter>
   );
 }

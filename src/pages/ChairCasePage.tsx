@@ -1,6 +1,10 @@
-import { CaseLayout, type ChapterItem } from "../components/CaseLayout";
+import {
+  CaseWorldLayout,
+  type ChapterItem,
+} from "../components/spatial/CaseWorldLayout";
 import { Plate } from "../components/Plate";
 import { getProjectBySlug } from "../data/projects";
+import { CASE_WORLDS } from "../data/worlds";
 
 const CHAPTERS: ChapterItem[] = [
   { id: "chair-insight", label: "三段提问推翻预设" },
@@ -47,8 +51,10 @@ export function ChairCasePage() {
   const project = getProjectBySlug("pet-bench");
 
   return (
-    <CaseLayout
+    <CaseWorldLayout
       project={project}
+      world={CASE_WORLDS["pet-bench"]}
+      heroId="chair-hero"
       headline="推翻「给宠物加座」误判，把研究落成五个构件。"
       lead="SUTD 社会科学课 1 周城市设施课题，面向新加坡遛宠群体设计人宠共享公共座椅概念。初始预设想为宠物单独加座，但通过 10 位遛宠者访谈与宠物店田野核实，发现真正痛点在于遮阳、防踩踏与解放双手，于是推翻初案重译为五个实体功能构件。"
       heroCaption="课程交付概念图（由本人输出结构与材质描述、AI 生成渲染）"
@@ -77,7 +83,7 @@ export function ChairCasePage() {
         },
       ]}
     >
-      <section id="chair-insight" className="scroll-mt-24">
+      <section id="chair-insight" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           如何破解「偏好太模糊」：三段递进提问推翻初始预设
         </h2>
@@ -112,7 +118,7 @@ export function ChairCasePage() {
         </div>
       </section>
 
-      <section id="chair-sketch" className="scroll-mt-24">
+      <section id="chair-sketch" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           本人手绘终稿线稿与五个实体构件映射
         </h2>
@@ -150,7 +156,7 @@ export function ChairCasePage() {
         </div>
       </section>
 
-      <section id="chair-evolution" className="scroll-mt-24">
+      <section id="chair-evolution" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           四轮形态演进之后，才是那张线稿
         </h2>
@@ -165,6 +171,6 @@ export function ChairCasePage() {
           ))}
         </div>
       </section>
-    </CaseLayout>
+    </CaseWorldLayout>
   );
 }

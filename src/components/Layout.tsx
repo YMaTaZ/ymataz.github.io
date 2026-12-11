@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { SwissGridOverlay, SwissRuleAuditBar } from "./SwissInspector";
+import { useSmoothScroll } from "./spatial/SmoothScrollProvider";
 
 const ROUTE_TITLES: Record<string, string> = {
   "/": "袁烨 · 交互设计作品集 2026",
@@ -16,17 +17,53 @@ const ROUTE_TITLES: Record<string, string> = {
 };
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const { start, reset, scrollTo } = useSmoothScroll();
 
   useEffect(() => {
     document.title =
       ROUTE_TITLES[pathname] ?? "袁烨 · 交互设计作品集 2026";
-    window.scrollTo({ top: 0, behavior: "auto" });
-    const raf = requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [pathname]);
+    start();
+    reset();
+
+    let cancelled = false;
+    let rafId = 0;
+    let timerId = 0;
+
+    if (hash) {
+      const targetId = hash.slice(1);
+      const scrollToAnchor = (attemptsLeft: number) => {
+        if (cancelled) return;
+        const el = document.getElementById(targetId);
+        if (el) {
+          const offset = targetId === "dossier" ? 0 : -56;
+          scrollTo(el, { immediate: true, offset });
+          rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
+          return;
+        }
+        if (attemptsLeft > 0) {
+          timerId = window.setTimeout(() => scrollToAnchor(attemptsLeft - 1), 60);
+        } else {
+          scrollTo(0, { immediate: true });
+          window.scrollTo({ top: 0, behavior: "auto" });
+          rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
+        }
+      };
+      rafId = requestAnimationFrame(() => scrollToAnchor(10));
+    } else {
+      scrollTo(0, { immediate: true });
+      window.scrollTo({ top: 0, behavior: "auto" });
+      rafId = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
+  }, [pathname, hash, start, reset, scrollTo]);
 
   return (
     <div className="min-h-dvh flex flex-col bg-paper text-ink-body">

@@ -1,6 +1,10 @@
-import { CaseLayout, type ChapterItem } from "../components/CaseLayout";
+import {
+  CaseWorldLayout,
+  type ChapterItem,
+} from "../components/spatial/CaseWorldLayout";
 import { Plate } from "../components/Plate";
 import { getProjectBySlug } from "../data/projects";
+import { CASE_WORLDS } from "../data/worlds";
 
 const CHAPTERS: ChapterItem[] = [
   { id: "digest-pipeline", label: "流式容错状态机" },
@@ -18,8 +22,10 @@ export function DigestCasePage() {
   const project = getProjectBySlug("cyber-newspaper");
 
   return (
-    <CaseLayout
+    <CaseWorldLayout
       project={project}
+      world={CASE_WORLDS["cyber-newspaper"]}
+      heroId="digest-hero"
       headline="管线处处会崩：如何解决超时、故障与换肤三难题。"
       lead="独立开发的开源 AI 资讯聚合插件（MIT 协议，3 天 13 次提交），自动抓取 8 个公开开源源并流式整理成每日结构化技术简报，支持 HTML / Markdown / .docx / PDF 四种零依赖导出；实跑中重点攻克了宿主换肤失真、30 秒 RPC 超时截断与权限信任三大难题。"
       heroCaption="AI 开源日报 2026-10-09 真实成稿版面（点击可放大查看 2000px 原图）"
@@ -48,7 +54,8 @@ export function DigestCasePage() {
         },
       ]}
     >
-      <section id="digest-pipeline" className="scroll-mt-24">
+      {/* Scene 1 (Dark: Midnight Wire-Room) */}
+      <section id="digest-pipeline" className="scroll-mt-24 world-plane-dark p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           流式容错管线与异常态状态机
         </h2>
@@ -68,9 +75,12 @@ export function DigestCasePage() {
           <div className="text-[13px] font-bold text-ink-muted mb-2">
             真实故障提交记录（节选）
           </div>
-          <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-[13px] text-ink-title">
+          <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-[13px]">
             {COMMITS.map((c) => (
-              <li key={c} className="border border-rule bg-plate px-3 py-2.5">
+              <li
+                key={c}
+                className="border border-rule bg-plate px-3 py-2.5 text-ink-title"
+              >
                 {c}
               </li>
             ))}
@@ -78,7 +88,8 @@ export function DigestCasePage() {
         </div>
       </section>
 
-      <section id="digest-problems" className="scroll-mt-24">
+      {/* Scene 2 (Dark: Press Debug Station) */}
+      <section id="digest-problems" className="scroll-mt-24 world-plane-dark p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           实跑中攻克的三大真实难题
         </h2>
@@ -114,7 +125,8 @@ export function DigestCasePage() {
         </div>
       </section>
 
-      <section id="digest-outputs" className="scroll-mt-24">
+      {/* Scene 3 (Light Transition: Golden Morning Press Table) */}
+      <section id="digest-outputs" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           真实输出成品（点击任意图版加载 2000px 原图，支持 100% 滚动细读）
         </h2>
@@ -139,6 +151,6 @@ export function DigestCasePage() {
           />
         </div>
       </section>
-    </CaseLayout>
+    </CaseWorldLayout>
   );
 }
