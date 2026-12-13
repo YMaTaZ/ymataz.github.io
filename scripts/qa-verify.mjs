@@ -415,7 +415,7 @@ async function main() {
     const openStep1 = await cdp.eval(`(async () => {
       const btn = document.querySelector('[data-open-dossier="true"]');
       btn?.click();
-      await new Promise(r => setTimeout(r, 2100));
+      await new Promise(r => setTimeout(r, 2600));
       const sheet1 = document.getElementById('dossier-sheet-1');
       const sheet2 = document.getElementById('dossier-sheet-2');
       const rect1 = sheet1 ? sheet1.getBoundingClientRect() : null;
@@ -825,7 +825,7 @@ async function main() {
     await navigateAndWait(`http://127.0.0.1:${PORT}/`);
     const fit1366 = await cdp.eval(`(async () => {
       document.querySelector('[data-open-dossier="true"]')?.click();
-      await new Promise(r => setTimeout(r, 700));
+      await new Promise(r => setTimeout(r, 2600));
       const r1 = document.getElementById('dossier-sheet-1')?.getBoundingClientRect();
       document.querySelector('[data-dossier-next-sheet="true"]')?.click();
       await new Promise(r => setTimeout(r, 700));

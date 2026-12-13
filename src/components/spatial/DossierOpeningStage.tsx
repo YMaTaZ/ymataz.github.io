@@ -49,6 +49,11 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
   const stRef = useRef<ScrollTrigger | null>(null);
   const programmaticScrollRef = useRef(false);
   const prevStepRef = useRef<DossierStep>(0);
+  const portraitRevealedRef = useRef(false);
+  const sheetsRevealedRef = useRef(false);
+  const videoStartTimerRef = useRef<number | null>(null);
+  const videoFallbackTimerRef = useRef<number | null>(null);
+  const emergingTimerRef = useRef<number | null>(null);
   const videoTimerRef = useRef<number | null>(null);
   const videoTimeoutRef = useRef<number | null>(null);
 
@@ -66,8 +71,16 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
     const narrow = window.innerWidth < 768;
     return Boolean(reduced || narrow);
   });
+  const [dockedPortraitVisible, setDockedPortraitVisible] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const narrow = window.innerWidth < 768;
+    return Boolean(reduced || narrow);
+  });
+  const [isEmerging, setIsEmerging] = useState(false);
   const [chromeYielding, setChromeYielding] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
+  const [videoVisible, setVideoVisible] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [closedImgFailed, setClosedImgFailed] = useState(false);
   const [openImgFailed, setOpenImgFailed] = useState(false);
@@ -78,6 +91,18 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
   const portfolioPdf = DOWNLOAD_ASSETS[0];
 
   const clearVideoTimers = useCallback(() => {
+    if (videoStartTimerRef.current !== null) {
+      window.clearTimeout(videoStartTimerRef.current);
+      videoStartTimerRef.current = null;
+    }
+    if (videoFallbackTimerRef.current !== null) {
+      window.clearTimeout(videoFallbackTimerRef.current);
+      videoFallbackTimerRef.current = null;
+    }
+    if (emergingTimerRef.current !== null) {
+      window.clearTimeout(emergingTimerRef.current);
+      emergingTimerRef.current = null;
+    }
     if (videoTimerRef.current !== null) {
       window.clearTimeout(videoTimerRef.current);
       videoTimerRef.current = null;
@@ -86,6 +111,94 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
       window.clearTimeout(videoTimeoutRef.current);
       videoTimeoutRef.current = null;
     }
+    const tweenTargets = [
+      sheet1Ref.current,
+      sheet2Ref.current,
+      dockedAttachmentRef.current,
+    ].filter(Boolean);
+    if (tweenTargets.length > 0) {
+      gsap.killTweensOf(tweenTargets);
+    }
+  }, []);
+
+  const triggerSheetsReveal = useCallback(() => {
+    if (sheetsRevealedRef.current) return;
+    sheetsRevealedRef.current = true;
+    const animatePortrait = !portraitRevealedRef.current;
+    portraitRevealedRef.current = true;
+
+    setDockedPortraitVisible(true);
+    setChromeYielding(false);
+    setSheetsVisible(true);
+    setIsEmerging(true);
+
+    if (emergingTimerRef.current !== null) {
+      window.clearTimeout(emergingTimerRef.current);
+    }
+    emergingTimerRef.current = window.setTimeout(() => {
+      setIsEmerging(false);
+      emergingTimerRef.current = null;
+    }, 850);
+
+    window.requestAnimationFrame(() => {
+      if (sheet1Ref.current) {
+        gsap.fromTo(
+          sheet1Ref.current,
+          { x: -115, y: -44, rotation: -3.2, scale: 0.92, opacity: 0 },
+          {
+            x: 0,
+            y: 0,
+            rotation: -0.65,
+            scale: 1,
+            opacity: 1,
+            duration: 0.58,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            onComplete: () => {
+              if (sheet1Ref.current) {
+                gsap.set(sheet1Ref.current, { clearProps: "all" });
+              }
+            },
+          }
+        );
+      }
+      if (sheet2Ref.current) {
+        gsap.fromTo(
+          sheet2Ref.current,
+          { x: -125, y: -48, rotation: -2.0, scale: 0.91, opacity: 0 },
+          {
+            x: 0,
+            y: 0,
+            rotation: 1.85,
+            scale: 1,
+            opacity: 1,
+            duration: 0.6,
+            delay: 0.07,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            onComplete: () => {
+              if (sheet2Ref.current) {
+                gsap.set(sheet2Ref.current, { clearProps: "all" });
+              }
+              setIsEmerging(false);
+            },
+          }
+        );
+      }
+      if (animatePortrait && dockedAttachmentRef.current) {
+        gsap.fromTo(
+          dockedAttachmentRef.current,
+          { opacity: 0, y: 8 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.35,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          }
+        );
+      }
+    });
   }, []);
 
   useEffect(() => clearVideoTimers, [clearVideoTimers]);
@@ -93,9 +206,14 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
   // Keep reduced motion / mobile in an accessible non-pinned open state
   useEffect(() => {
     if (isReducedMotion) {
+      portraitRevealedRef.current = true;
+      sheetsRevealedRef.current = true;
       setStep((prev) => (prev === 0 ? 1 : prev));
       setSheetsVisible(true);
+      setDockedPortraitVisible(true);
+      setIsEmerging(false);
       setVideoPlaying(false);
+      setVideoVisible(false);
       setChromeYielding(false);
     }
   }, [isReducedMotion]);
@@ -107,8 +225,13 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
 
     if (step === 0) {
       clearVideoTimers();
+      portraitRevealedRef.current = false;
+      sheetsRevealedRef.current = false;
       setSheetsVisible(false);
+      setDockedPortraitVisible(false);
       setVideoPlaying(false);
+      setVideoVisible(false);
+      setIsEmerging(false);
       setChromeYielding(false);
       if (videoRef.current) {
         videoRef.current.pause();
@@ -126,130 +249,68 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
             window.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
 
       if (reduced) {
+        portraitRevealedRef.current = true;
+        sheetsRevealedRef.current = true;
         setChromeYielding(false);
         setVideoPlaying(false);
+        setVideoVisible(false);
+        setDockedPortraitVisible(true);
         setSheetsVisible(true);
+        setIsEmerging(false);
         return;
       }
 
       clearVideoTimers();
+      portraitRevealedRef.current = false;
+      sheetsRevealedRef.current = false;
+      setDockedPortraitVisible(false);
+      setSheetsVisible(false);
+      setIsEmerging(false);
+      setVideoVisible(false);
       setChromeYielding(true);
 
       const vid = videoRef.current;
       if (vid && !videoFailed) {
-        try {
-          vid.currentTime = 0;
-          vid.playbackRate = 2.0;
-          const playPromise = vid.play();
-          setVideoPlaying(true);
-          if (playPromise && typeof playPromise.catch === "function") {
-            playPromise.catch(() => {
-              setVideoPlaying(false);
-            });
+        setVideoPlaying(true);
+
+        videoStartTimerRef.current = window.setTimeout(() => {
+          try {
+            vid.currentTime = 0;
+            vid.playbackRate = 2.0;
+            setVideoVisible(true);
+            const playPromise = vid.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => {
+                setVideoPlaying(false);
+                setVideoVisible(false);
+                triggerSheetsReveal();
+              });
+            }
+          } catch {
+            setVideoPlaying(false);
+            setVideoVisible(false);
+            triggerSheetsReveal();
           }
-        } catch {
-          setVideoPlaying(false);
-        }
-      }
+        }, 120);
 
-      // Reveal sheets emerging vertically out of the top mouth once flap hinges open (~880ms at 2.0x)
-      videoTimerRef.current = window.setTimeout(() => {
-        setChromeYielding(false);
-        setSheetsVisible(true);
-
-        if (sheet1Ref.current) {
-          gsap.fromTo(
-            sheet1Ref.current,
-            { x: -330, y: -155, rotation: -10, scale: 0.54, opacity: 0 },
-            {
-              keyframes: [
-                {
-                  x: -200,
-                  y: -185,
-                  rotation: -6,
-                  scale: 0.72,
-                  opacity: 0.96,
-                  duration: 0.24,
-                  ease: "power2.out",
-                },
-                {
-                  x: 0,
-                  y: 0,
-                  rotation: -0.65,
-                  scale: 1,
-                  opacity: 1,
-                  duration: 0.44,
-                  ease: "power3.out",
-                },
-              ],
-              clearProps: "transform,opacity",
-              onComplete: () => {
-                if (sheet1Ref.current) {
-                  gsap.set(sheet1Ref.current, { clearProps: "all" });
-                }
-              },
-            }
-          );
-        }
-        if (sheet2Ref.current) {
-          gsap.fromTo(
-            sheet2Ref.current,
-            { x: -340, y: -160, rotation: -11, scale: 0.52, opacity: 0 },
-            {
-              keyframes: [
-                {
-                  x: -205,
-                  y: -188,
-                  rotation: -6.5,
-                  scale: 0.7,
-                  opacity: 0.9,
-                  duration: 0.24,
-                  ease: "power2.out",
-                },
-                {
-                  x: 0,
-                  y: 0,
-                  rotation: 1.85,
-                  scale: 1,
-                  opacity: 1,
-                  duration: 0.44,
-                  ease: "power3.out",
-                },
-              ],
-              delay: 0.09,
-              clearProps: "transform,opacity",
-              onComplete: () => {
-                if (sheet2Ref.current) {
-                  gsap.set(sheet2Ref.current, { clearProps: "all" });
-                }
-              },
-            }
-          );
-        }
-        if (dockedAttachmentRef.current) {
-          gsap.fromTo(
-            dockedAttachmentRef.current,
-            { opacity: 0, y: 8 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.35,
-              delay: 0.08,
-              ease: "power2.out",
-              clearProps: "transform,opacity",
-            }
-          );
-        }
-      }, 880);
-
-      // Hold final settled state after 4s video completes at 2.0x (~2.15s max)
-      videoTimeoutRef.current = window.setTimeout(() => {
+        // Resilience fallback if slow connection delays timeupdate/ended
+        videoFallbackTimerRef.current = window.setTimeout(() => {
+          if (!sheetsRevealedRef.current) {
+            setVideoPlaying(false);
+            setVideoVisible(false);
+            triggerSheetsReveal();
+          }
+        }, 2800);
+      } else {
         setVideoPlaying(false);
-      }, 2150);
-    } else {
+        setVideoVisible(false);
+        triggerSheetsReveal();
+      }
+    } else if (sheetsRevealedRef.current) {
+      setDockedPortraitVisible(true);
       setSheetsVisible(true);
     }
-  }, [step, isReducedMotion, videoFailed, clearVideoTimers]);
+  }, [step, isReducedMotion, videoFailed, clearVideoTimers, triggerSheetsReveal]);
 
   const scrollToStepProgress = useCallback(
     (targetStep: DossierStep) => {
@@ -386,15 +447,17 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
                 loading="eager"
                 decoding="sync"
                 onError={() => setClosedImgFailed(true)}
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
-                  isOpen && !videoPlaying ? "opacity-0" : "opacity-100"
+                className={`absolute inset-0 w-full h-full object-cover z-[1] transition-opacity duration-200 ${
+                  !isOpen || (!videoVisible && !sheetsVisible)
+                    ? "opacity-100"
+                    : "opacity-0"
                 }`}
               />
             ) : (
               <img
                 src={ARCHIVE_ASSETS.deskSurface}
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover opacity-85"
+                className="absolute inset-0 w-full h-full object-cover z-[1] opacity-85"
               />
             )}
 
@@ -406,8 +469,10 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
                 loading="eager"
                 decoding="async"
                 onError={() => setOpenImgFailed(true)}
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
-                  isOpen ? "opacity-100" : "opacity-0"
+                className={`absolute inset-0 w-full h-full object-cover z-[2] transition-none ${
+                  isOpen && (videoVisible || !videoPlaying)
+                    ? "opacity-100"
+                    : "opacity-0"
                 }`}
               />
             )}
@@ -420,20 +485,45 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
                 muted
                 playsInline
                 preload="auto"
-                onEnded={() => setVideoPlaying(false)}
+                onTimeUpdate={(e) => {
+                  const vid = e.currentTarget;
+                  if (!videoPlaying) return;
+                  if (vid.currentTime >= 1.75 && !portraitRevealedRef.current) {
+                    portraitRevealedRef.current = true;
+                    setDockedPortraitVisible(true);
+                  }
+                  if (vid.currentTime >= 3.15 && !sheetsRevealedRef.current) {
+                    triggerSheetsReveal();
+                  }
+                }}
+                onEnded={() => {
+                  if (videoFallbackTimerRef.current !== null) {
+                    window.clearTimeout(videoFallbackTimerRef.current);
+                    videoFallbackTimerRef.current = null;
+                  }
+                  triggerSheetsReveal();
+                  setVideoPlaying(false);
+                  setVideoVisible(false);
+                }}
                 onError={() => {
                   setVideoFailed(true);
                   setVideoPlaying(false);
+                  setVideoVisible(false);
+                  if (step >= 1) {
+                    triggerSheetsReveal();
+                  }
                 }}
-                className={`hidden md:block absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
-                  videoPlaying ? "opacity-100 z-[2]" : "opacity-0 z-[1]"
+                className={`hidden md:block absolute inset-0 w-full h-full object-cover transition-none ${
+                  videoVisible
+                    ? "opacity-100 z-[3]"
+                    : "opacity-0 z-[0] pointer-events-none"
                 }`}
               />
             )}
 
             {/* Behind-Dossier Display Typography (Parfait-style silhouette z-depth in Closed state) */}
             <div
-              className={`hidden md:flex absolute inset-x-[6%] top-[34%] items-center justify-between transition-opacity duration-300 select-none ${
+              className={`hidden md:flex absolute inset-x-[6%] top-[34%] items-center justify-between transition-opacity duration-150 select-none ${
                 !isOpen && !chromeYielding ? "opacity-100" : "opacity-0"
               }`}
             >
@@ -447,7 +537,7 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
 
             {/* Physically Attached Vertical-Gaussian-Blur B&W Portrait on Centered Closed Envelope */}
             <div
-              className={`absolute left-[48.5%] top-[59%] -translate-x-1/2 -translate-y-1/2 -rotate-[10deg] w-[108px] sm:w-[126px] md:w-[138px] transition-opacity duration-300 ${
+              className={`absolute left-[48.5%] top-[59%] -translate-x-1/2 -translate-y-1/2 -rotate-[10deg] w-[108px] sm:w-[126px] md:w-[138px] transition-opacity duration-150 ${
                 !isOpen && !chromeYielding ? "opacity-100 z-[5]" : "opacity-0 z-[1]"
               }`}
             >
@@ -496,7 +586,7 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
             <div
               ref={dockedAttachmentRef}
               className={`hidden lg:block absolute left-[31.8%] top-[66%] -translate-x-1/2 -translate-y-1/2 -rotate-[12deg] w-[98px] xl:w-[108px] transition-opacity duration-300 ${
-                isOpen && sheetsVisible
+                isOpen && dockedPortraitVisible
                   ? "opacity-100 z-[5]"
                   : "opacity-0 z-[1]"
               }`}
@@ -545,10 +635,12 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
         {/* Interactive Overlay Stage */}
         <div className="relative z-10 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-4 sm:py-6 flex-1 flex flex-col justify-center">
           {/* Parfait-Style Left Step Tick Track + Right 1px Hairline Callouts (Closed Desktop State) */}
-          {!isOpen && (
+          {!sheetsVisible && (
             <div
-              className={`relative w-full min-h-[calc(100dvh-104px)] flex flex-col justify-between transition-opacity duration-300 ${
-                chromeYielding ? "opacity-0 pointer-events-none" : "opacity-100"
+              className={`relative w-full min-h-[calc(100dvh-104px)] flex flex-col justify-between transition-opacity duration-150 ${
+                isOpen || chromeYielding
+                  ? "opacity-0 pointer-events-none"
+                  : "opacity-100"
               }`}
             >
               {/* Top Minimal Editorial Line */}
@@ -657,11 +749,11 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
           {/* Open / Accessible State: Left Open Envelope Window (4 cols) + Right Cotton Sheets (8 cols) */}
           <div
             className={
-              isOpen
+              isOpen && sheetsVisible
                 ? "grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-end"
                 : "sr-only"
             }
-            aria-hidden={!isOpen}
+            aria-hidden={!isOpen || !sheetsVisible}
           >
             {/* Left Column: Preserves clear open-kraft + taped portrait above, slim desk utility strip at very bottom */}
             <aside className="lg:col-span-4 flex flex-col justify-between lg:min-h-[560px] xl:min-h-[600px]">
@@ -723,7 +815,13 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
               <div className="hidden lg:block flex-1" aria-hidden="true" />
 
               {/* Desktop Slim Lower-Left Index Strip (never overlaps portrait or flap) */}
-              <div className="hidden lg:flex items-center justify-between gap-2 bg-paper/92 backdrop-blur-sm border border-rule px-2.5 py-2">
+              <div
+                className={`hidden lg:flex items-center justify-between gap-2 bg-paper/92 backdrop-blur-sm border border-rule px-2.5 py-2 transition-all duration-300 ${
+                  sheetsVisible
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-2 pointer-events-none"
+                }`}
+              >
                 <div className="inline-flex items-center gap-1">
                   <button
                     type="button"
@@ -775,7 +873,7 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
             {/* Right Column: Real Photographic Cotton-Stock Archival Sheets (1 <-> 2 Shuffle) */}
             <div
               ref={sheetStackRef}
-              className={`lg:col-span-8 relative transition-opacity duration-200 ${
+              className={`lg:col-span-8 relative ${
                 sheetsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
               }`}
             >
@@ -785,7 +883,11 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
                   ref={sheet1Ref}
                   id="dossier-sheet-1"
                   aria-hidden={!sheetsVisible || activeSheet !== 1}
-                  className={`col-start-1 row-start-1 h-full flex flex-col justify-between transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                  className={`col-start-1 row-start-1 h-full flex flex-col justify-between will-change-transform ${
+                    isEmerging
+                      ? "transition-none"
+                      : "transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  } ${
                     sheet1ImgFailed
                       ? "paper-sheet p-5 sm:p-7 xl:p-8"
                       : "real-paper-sheet px-6 py-6 sm:px-9 sm:py-8 xl:px-12 xl:py-9"
@@ -883,7 +985,11 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
                   ref={sheet2Ref}
                   id="dossier-sheet-2"
                   aria-hidden={!sheetsVisible || activeSheet !== 2}
-                  className={`col-start-1 row-start-1 h-full flex flex-col justify-between transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                  className={`col-start-1 row-start-1 h-full flex flex-col justify-between will-change-transform ${
+                    isEmerging
+                      ? "transition-none"
+                      : "transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  } ${
                     sheet2ImgFailed
                       ? "paper-sheet p-5 sm:p-6 xl:p-7"
                       : "real-paper-sheet px-6 py-6 sm:px-9 sm:py-8 xl:px-12 xl:py-9"
