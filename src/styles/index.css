@@ -400,9 +400,92 @@ html.lenis body {
   transform: translateY(1px);
 }
 
+.dark-surface {
+  --color-ink-title: #EFEBE1;
+  --color-ink-sub: #DCD7CC;
+  --color-ink-body: #DCD7CC;
+  --color-ink-muted: #B8B2A6;
+  --color-rule: rgba(239, 235, 225, 0.28);
+  --color-rule-mid: rgba(239, 235, 225, 0.20);
+  --color-rule-soft: rgba(239, 235, 225, 0.14);
+  --color-accent: #E05246;
+  --color-paper-alt: rgba(239, 235, 225, 0.10);
+}
+
 .dark-surface :focus-visible {
   outline: 2px solid var(--color-paper);
   outline-offset: 2px;
+}
+
+/* Archival Drafting & Darkroom Atelier 2.5D Surfaces */
+.atelier-cover-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(106vw, calc(106dvh * 16 / 9));
+  height: max(106dvh, calc(106vw * 9 / 16));
+  transform: translate3d(-50%, -50%, 0);
+  pointer-events: none;
+}
+
+.atelier-grid-dark {
+  background-color: #0D0D0C;
+  background-image:
+    linear-gradient(rgba(239, 235, 225, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239, 235, 225, 0.09) 1px, transparent 1px),
+    linear-gradient(rgba(239, 235, 225, 0.038) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239, 235, 225, 0.038) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+
+.atelier-grid-dark-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(239, 235, 225, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239, 235, 225, 0.075) 1px, transparent 1px),
+    linear-gradient(rgba(239, 235, 225, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239, 235, 225, 0.032) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+
+.atelier-grid-light {
+  background-color: #EAE4D7;
+  background-image:
+    linear-gradient(rgba(28, 27, 25, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28, 27, 25, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(28, 27, 25, 0.036) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28, 27, 25, 0.036) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+
+.atelier-grid-light-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(28, 27, 25, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28, 27, 25, 0.07) 1px, transparent 1px),
+    linear-gradient(rgba(28, 27, 25, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28, 27, 25, 0.03) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+
+.atelier-ruler-border {
+  background-color: #DFD8C8;
+  border-block: 1px solid rgba(28, 27, 25, 0.35);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(28, 27, 25, 0.45) 0 1px,
+      transparent 1px 12px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(166, 52, 43, 0.65) 0 1px,
+      transparent 1px 60px
+    );
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -27,7 +27,7 @@ export function EmailCopyButton({
     <div className={`inline-flex flex-wrap items-center gap-3 ${className}`}>
       <a
         href={`mailto:${PROFILE.email}`}
-        className="swiss-link font-bold text-[15px] tabular-nums"
+        className="swiss-link font-bold text-[15px] tabular-nums min-h-[44px] inline-flex items-center"
       >
         {PROFILE.email}
       </a>

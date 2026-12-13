@@ -19,6 +19,7 @@ const ROUTE_TITLES: Record<string, string> = {
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname, hash } = useLocation();
   const { start, reset, scrollTo } = useSmoothScroll();
+  const isHome = pathname === "/";
 
   useEffect(() => {
     document.title =
@@ -26,18 +27,23 @@ export function Layout({ children }: { children: ReactNode }) {
     start();
     reset();
 
+    // Do not reset scroll when QA ?screenshot=1&p= is inspecting a fixed stage stop
+    const sp = new URLSearchParams(window.location.search);
+    if (isHome && sp.has("p")) {
+      return;
+    }
+
     let cancelled = false;
     let rafId = 0;
     let timerId = 0;
 
-    if (hash) {
+    if (hash && !isHome) {
       const targetId = hash.slice(1);
       const scrollToAnchor = (attemptsLeft: number) => {
         if (cancelled) return;
         const el = document.getElementById(targetId);
         if (el) {
-          const offset = targetId === "dossier" ? 0 : -56;
-          scrollTo(el, { immediate: true, offset });
+          scrollTo(el, { immediate: true, offset: -56 });
           rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
           return;
         }
@@ -50,7 +56,7 @@ export function Layout({ children }: { children: ReactNode }) {
         }
       };
       rafId = requestAnimationFrame(() => scrollToAnchor(10));
-    } else {
+    } else if (!hash) {
       scrollTo(0, { immediate: true });
       window.scrollTo({ top: 0, behavior: "auto" });
       rafId = requestAnimationFrame(() => {
@@ -63,7 +69,7 @@ export function Layout({ children }: { children: ReactNode }) {
       cancelAnimationFrame(rafId);
       window.clearTimeout(timerId);
     };
-  }, [pathname, hash, start, reset, scrollTo]);
+  }, [pathname, hash, isHome, start, reset, scrollTo]);
 
   return (
     <div className="min-h-dvh flex flex-col bg-paper text-ink-body">
@@ -79,7 +85,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main id="main-content" className="flex-1">
         {children}
       </main>
-      <Footer />
+      {!isHome && <Footer />}
     </div>
   );
 }

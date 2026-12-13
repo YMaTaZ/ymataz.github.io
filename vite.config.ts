@@ -14,7 +14,6 @@ export default defineConfig(({ mode }) => {
           manualChunks: {
             "vendor-react": ["react", "react-dom", "react-router"],
             "vendor-gsap": ["gsap", "@gsap/react"],
-            "vendor-three": ["three"],
           },
         },
       },
