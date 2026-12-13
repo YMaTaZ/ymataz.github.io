@@ -70,8 +70,8 @@ export function AnnotatedPlate({
                 style={{ left: `${pin.xPercent}%`, top: `${pin.yPercent}%` }}
                 className={`absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-[13px] font-bold tabular-nums border-[1.5px] cursor-pointer transition-transform duration-150 ${
                   active
-                    ? "bg-accent text-paper border-paper scale-110 z-20"
-                    : "bg-ink-title text-paper border-paper hover:bg-accent z-10"
+                    ? "bg-[#A6342B] text-[#EFEBE1] border-[#EFEBE1] scale-110 z-20"
+                    : "bg-[#141311] text-[#EFEBE1] border-[#EFEBE1] hover:bg-[#A6342B] z-10"
                 }`}
               >
                 {pin.id}
@@ -83,10 +83,10 @@ export function AnnotatedPlate({
             type="button"
             onClick={() => openLightbox({ src, fullSrc, alt, caption })}
             aria-label={`放大查看：${alt}`}
-            className={`absolute top-2 right-2 min-h-[36px] px-2.5 inline-flex items-center gap-1.5 text-[13px] font-bold border cursor-pointer transition-colors ${
+            className={`absolute top-2 right-2 min-h-[44px] px-3 inline-flex items-center gap-1.5 text-[13px] font-bold border cursor-pointer transition-colors ${
               dark
-                ? "bg-stage-dark/90 text-paper border-paper/30 hover:bg-accent hover:border-accent"
-                : "bg-paper/95 text-ink-title border-rule hover:bg-accent hover:text-paper hover:border-accent"
+                ? "bg-[#141311] text-[#EFEBE1] border-[#EFEBE1]/35 hover:bg-[#A6342B] hover:border-[#A6342B]"
+                : "bg-[#F4F0E7] text-[#1C1B19] border-rule hover:bg-[#A6342B] hover:text-[#EFEBE1] hover:border-[#A6342B]"
             }`}
           >
             <MagnifyingGlassPlus size={14} weight="regular" aria-hidden="true" />
@@ -108,11 +108,11 @@ export function AnnotatedPlate({
                 onClick={() => setActiveId(pin.id)}
                 onMouseEnter={() => setActiveId(pin.id)}
                 aria-pressed={active}
-                className={`text-left p-2 border transition-colors cursor-pointer ${
+                className={`min-h-[44px] text-left p-2.5 border transition-colors cursor-pointer ${
                   dark
                     ? active
-                      ? "bg-paper/12 border-accent text-paper"
-                      : "bg-transparent border-paper/15 text-paper/85 hover:border-paper/40"
+                      ? "bg-[#22211E] border-[#E05246] text-[#EFEBE1]"
+                      : "bg-[#141311] border-[#EFEBE1]/25 text-[#ECE7DC] hover:border-[#EFEBE1]/50"
                     : active
                     ? "bg-paper border-accent text-ink-title"
                     : "bg-transparent border-rule-soft text-ink-body hover:border-rule"
@@ -122,9 +122,9 @@ export function AnnotatedPlate({
                   <span
                     className={`inline-flex items-center justify-center w-5 h-5 text-[13px] font-bold tabular-nums shrink-0 ${
                       active
-                        ? "bg-accent text-paper"
+                        ? "bg-[#A6342B] text-[#EFEBE1]"
                         : dark
-                        ? "bg-paper/20 text-paper"
+                        ? "bg-[#2E2D29] text-[#EFEBE1]"
                         : "bg-ink-title text-paper"
                     }`}
                   >
@@ -134,7 +134,7 @@ export function AnnotatedPlate({
                 </div>
                 <p
                   className={`mt-1 text-[13px] leading-[1.45] pl-7 ${
-                    dark ? "text-paper/80" : "text-ink-muted"
+                    dark ? "text-[#D4CEC2]" : "text-ink-muted"
                   }`}
                 >
                   {pin.desc}

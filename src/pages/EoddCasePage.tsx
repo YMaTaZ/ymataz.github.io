@@ -20,8 +20,8 @@ const CHAPTERS: ChapterItem[] = [
 const BLACKBOX_PINS: PinItem[] = [
   {
     id: "1",
-    xPercent: 86,
-    yPercent: 21,
+    xPercent: 68,
+    yPercent: 26,
     title: "打开黑盒露出 4 角色",
     desc: "点击剖开推理者、校验者、伦理审与解释者职责卡，替代整段文字墙。",
   },
@@ -249,7 +249,7 @@ export function EoddCasePage() {
                 onClick={() => setDemoMode("eodd")}
                 className={`min-h-[44px] px-4 text-[14px] font-bold cursor-pointer transition-colors ${
                   demoMode === "eodd"
-                    ? "bg-accent text-paper"
+                    ? "bg-[#A6342B] text-[#EFEBE1]"
                     : "bg-transparent text-paper/85 hover:text-paper"
                 }`}
               >
@@ -261,11 +261,11 @@ export function EoddCasePage() {
           {demoMode === "blackbox" ? (
             <div className="py-8 space-y-4">
               <div className="border border-paper/20 bg-paper/5 p-5">
-                <div className="text-[13px] text-paper/75">系统唯一输出</div>
-                <p className="mt-2 text-[16px] font-bold text-paper">
+                <div className="text-[13px] text-paper/80">系统唯一输出</div>
+                <p className="mt-2 py-0.5 text-[16px] font-bold text-[#EFEBE1]">
                   “建议执行线性减速制动，不建议向左变道。”
                 </p>
-                <p className="mt-3 text-[14px] text-paper/80">
+                <p className="mt-3 py-0.5 text-[14px] leading-[1.68] text-[#ECE7DC]">
                   无推理步骤、无前提假设、无局部置信度评分 —— 高风险决策者只能整单接受（盲信）或整单否定（弃用）。
                 </p>
               </div>
@@ -305,7 +305,7 @@ export function EoddCasePage() {
                       <span
                         className={`text-[13px] font-bold tabular-nums px-2 py-0.5 ${
                           step.lowConfidence
-                            ? "bg-accent text-paper"
+                            ? "bg-[#A6342B] text-[#EFEBE1]"
                             : "bg-paper/15 text-paper"
                         }`}
                       >
@@ -314,19 +314,19 @@ export function EoddCasePage() {
                     </button>
 
                     {isOpen && (
-                      <div className="px-4 pb-4 pt-2 border-t border-paper/15 space-y-2 text-[14px]">
-                        <p className="text-paper/85">
-                          <b className="text-paper">推理日志：</b>
+                      <div className="px-4 pb-4 pt-2 border-t border-paper/15 space-y-2 text-[14px] leading-[1.68]">
+                        <p className="py-0.5 text-[#ECE7DC]">
+                          <b className="text-[#EFEBE1]">推理日志：</b>
                           {step.reasoning}
                         </p>
                         <p
-                          className={
+                          className={`py-0.5 ${
                             step.lowConfidence
-                              ? "text-paper font-bold border-l-2 border-accent pl-3"
-                              : "text-paper/85"
-                          }
+                              ? "text-[#EFEBE1] font-bold border-l-2 border-accent pl-3"
+                              : "text-[#ECE7DC]"
+                          }`}
                         >
-                          <b className="text-paper">显性假设：</b>
+                          <b className="text-[#EFEBE1]">显性假设：</b>
                           {step.assumption}
                         </p>
                       </div>
@@ -464,7 +464,7 @@ export function EoddCasePage() {
             <h3 className="text-[16px] font-bold text-ink-title">
               破解核心质疑：为何把不显著的 p = .37 放主位
             </h3>
-            <p className="mt-2 text-[14px] leading-[1.62] text-ink-body">
+            <p className="mt-2 py-0.5 text-[14px] leading-[1.68] text-ink-body">
               可解释界面最大的反对声音是「解释越多越累」。<b className="text-accent">p=.37 直接证伪了增负担忧</b>：四字段分层既未拖垮操作效率，又将轨迹审计质量推高至 d=1.81，证明交互结构成立。
             </p>
           </div>
@@ -472,7 +472,7 @@ export function EoddCasePage() {
             <h3 className="text-[16px] font-bold text-ink-title">
               适用边界与诚实限制
             </h3>
-            <p className="mt-2 text-[14px] leading-[1.62] text-ink-body">
+            <p className="mt-2 py-0.5 text-[14px] leading-[1.68] text-ink-body">
               高密度轨迹结构重点服务医疗、法务、金融等强追责专业场景；受限实验室刺激材料已不可取回，案例中展示的交互阅读界面为个人基于四字段机制重制。
             </p>
           </div>

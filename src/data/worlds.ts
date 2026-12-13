@@ -33,16 +33,26 @@ export interface WorldScene {
 
 export interface CaseWorldConfig {
   slug: CaseSlug;
+  displayCode: string;
+  monogramEn: string;
   worldTitle: string;
   defaultTheme: WorldTheme;
+  midLayer: string;
+  nearLayer: string;
+  midAlt?: string;
   scenes: WorldScene[];
 }
 
 export const CASE_WORLDS: Record<CaseSlug, CaseWorldConfig> = {
   kkh: {
     slug: "kkh",
+    displayCode: "01",
+    monogramEn: "KKH PREMs",
     worldTitle: "KKH 医院实地现场",
     defaultTheme: "light",
+    midLayer: "/images/worlds/layers/kkh-mid.webp",
+    nearLayer: "/images/worlds/layers/kkh-near.webp",
+    midAlt: "医护银色铝制夹板与暖米 A5 晨会卡",
     scenes: [
       {
         id: "data-office",
@@ -84,8 +94,13 @@ export const CASE_WORLDS: Record<CaseSlug, CaseWorldConfig> = {
   },
   eodd: {
     slug: "eodd",
+    displayCode: "02",
+    monogramEn: "EODD TRACE",
     worldTitle: "EODD 高风险决策实验室",
     defaultTheme: "dark",
+    midLayer: "/images/worlds/layers/eodd-mid.webp",
+    nearLayer: "/images/worlds/layers/eodd-near.webp",
+    midAlt: "磨砂硼硅校准玻璃棱镜与黄铜定位针",
     scenes: [
       {
         id: "lab-atrium",
@@ -118,8 +133,13 @@ export const CASE_WORLDS: Record<CaseSlug, CaseWorldConfig> = {
   },
   "minimal-design": {
     slug: "minimal-design",
+    displayCode: "03",
+    monogramEn: "MINIMAL",
     worldTitle: "UI 规范制图工坊",
     defaultTheme: "light",
+    midLayer: "/images/worlds/layers/md-mid.webp",
+    nearLayer: "/images/worlds/layers/md-near.webp",
+    midAlt: "阳极黑铝制丁字尺、黄铜游标卡尺与朱红制图铅笔",
     scenes: [
       {
         id: "drafting-table",
@@ -152,8 +172,13 @@ export const CASE_WORLDS: Record<CaseSlug, CaseWorldConfig> = {
   },
   "cyber-newspaper": {
     slug: "cyber-newspaper",
+    displayCode: "04",
+    monogramEn: "DIGEST",
     worldTitle: "AI 开源日报编校现场",
     defaultTheme: "dark",
+    midLayer: "/images/worlds/layers/cn-mid.webp",
+    nearLayer: "/images/worlds/layers/cn-near.webp",
+    midAlt: "折叠暖米对开印张校样与黄铜压纸条",
     scenes: [
       {
         id: "wire-room",
@@ -186,8 +211,13 @@ export const CASE_WORLDS: Record<CaseSlug, CaseWorldConfig> = {
   },
   "pet-bench": {
     slug: "pet-bench",
+    displayCode: "05",
+    monogramEn: "PET BENCH",
     worldTitle: "新加坡公园田野现场",
     defaultTheme: "light",
+    midLayer: "/images/worlds/layers/pb-mid.webp",
+    nearLayer: "/images/worlds/layers/pb-near.webp",
+    midAlt: "深色雪松木条格栅座面与哑光青铜构件节点",
     scenes: [
       {
         id: "park-walkway",

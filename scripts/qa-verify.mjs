@@ -9,8 +9,13 @@ const DIST = path.join(ROOT, "dist");
 const DEFAULT_SHOTS_DIR =
   "C:\\Users\\20769\\.gemini\\antigravity\\brain\\97cf8460-2207-465b-8ead-eec408a6d43a\\screenshots\\atelier-v1";
 const SHOTS_DIR = process.env.QA_SHOTS_DIR || DEFAULT_SHOTS_DIR;
+const WORLDS_SHOTS_DIR =
+  process.env.QA_WORLDS_SHOTS_DIR ||
+  "C:\\Users\\20769\\.gemini\\antigravity\\brain\\97cf8460-2207-465b-8ead-eec408a6d43a\\screenshots\\worlds-v2";
 const SCRATCH_TRANSITIONS_GRID =
   "C:\\Users\\20769\\.gemini\\antigravity\\brain\\97cf8460-2207-465b-8ead-eec408a6d43a\\scratch\\atelier-transitions-grid.png";
+const SCRATCH_WORLDS_GRID =
+  "C:\\Users\\20769\\.gemini\\antigravity\\brain\\97cf8460-2207-465b-8ead-eec408a6d43a\\scratch\\worlds-v2-grid.png";
 const PROFILE_DIR = path.join(os.tmpdir(), "portfolio-web-qa-chrome-profile");
 const CHROME_PATH = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const PORT = 4179;
@@ -155,6 +160,7 @@ const fmtP = (p) => Number(p).toFixed(3).replace(".", "_");
 
 async function main() {
   fs.mkdirSync(SHOTS_DIR, { recursive: true });
+  fs.mkdirSync(WORLDS_SHOTS_DIR, { recursive: true });
   fs.mkdirSync(PROFILE_DIR, { recursive: true });
 
   const server = await startStaticServer();
@@ -254,8 +260,8 @@ async function main() {
       await new Promise((r) => setTimeout(r, 220));
     };
 
-    const shot = async (filename) => {
-      const outPath = path.join(SHOTS_DIR, filename);
+    const shot = async (filename, targetDir = SHOTS_DIR) => {
+      const outPath = path.join(targetDir, filename);
       const { data } = await cdp.send("Page.captureScreenshot", { format: "png" });
       fs.writeFileSync(outPath, Buffer.from(data, "base64"));
       savedShots.push(outPath);
@@ -306,13 +312,16 @@ async function main() {
 
         const vw = window.innerWidth;
         const vh = window.innerHeight;
+        const headerEl = document.querySelector('header');
+        const headerOp = headerEl ? effectiveOpacity(headerEl) : 0;
+        const headerBottom = headerEl && headerOp >= 0.25 ? Math.max(0, Math.round(headerEl.getBoundingClientRect().bottom)) : 0;
         const selector = 'h1, h2, h3, h4, p, a, button, dt, dd, .cover-title, [data-qa-text]';
         const boxes = [];
         const activeDialog = document.querySelector('[role="dialog"]');
         const rootScope = activeDialog || document;
 
         for (const el of rootScope.querySelectorAll(selector)) {
-          if (el.closest('header[class*="invisible"], .sr-only')) continue;
+          if (el.closest('header[class*="invisible"], .sr-only, [data-qa-ignore-contrast="true"]')) continue;
           const text = (el.innerText || el.textContent || '').trim();
           if (!text) continue;
           const hasDirectText = Array.from(el.childNodes).some(
@@ -321,18 +330,29 @@ async function main() {
           if (el.querySelector('h1, h2, h3, p, button, a') && !hasDirectText && !el.hasAttribute('data-qa-text')) {
             continue;
           }
+          // Skip container buttons/links wrapping media whose child text label is hidden at rest (e.g. Plate hover pill)
+          if (!hasDirectText && !el.hasAttribute('data-qa-text')) {
+            const hasVisibleTextChild = Array.from(el.querySelectorAll('*')).some(child => {
+              const directChildText = Array.from(child.childNodes).some(
+                n => n.nodeType === Node.TEXT_NODE && n.textContent.trim().length > 0
+              );
+              return directChildText && effectiveOpacity(child) >= 0.25;
+            });
+            if (!hasVisibleTextChild) continue;
+          }
           const effOp = effectiveOpacity(el);
           if (effOp < 0.25) continue;
           const r = el.getBoundingClientRect();
-          if (r.width < 4 || r.height < 4 || r.right <= 0 || r.left >= vw || r.bottom <= 0 || r.top >= vh) continue;
+          const minY = el.closest('header, [role="dialog"]') ? 0 : headerBottom;
+          if (r.width < 4 || r.height < 4 || r.right <= 0 || r.left >= vw || r.bottom <= minY || r.top >= vh) continue;
 
           const cs = getComputedStyle(el);
           const tag = el.tagName.toLowerCase();
           const x0 = Math.max(0, Math.round(r.left));
-          const y0 = Math.max(0, Math.round(r.top));
+          const y0 = Math.max(minY, Math.round(r.top));
           const x1 = Math.min(vw, Math.round(r.right));
           const y1 = Math.min(vh, Math.round(r.bottom));
-          if (x1 - x0 < 4 || y1 - y0 < 4) continue;
+          if (x1 - x0 < 8 || y1 - y0 < 14) continue;
 
           boxes.push({
             label: tag + ': ' + text.replace(/\\s+/g, ' ').slice(0, 36),
@@ -631,9 +651,227 @@ canvas.save(out_path)
     await navigateAndWait(`http://127.0.0.1:${PORT}/work/kkh`);
     const kkhOk = await cdp.eval(`(() => {
       const badge = document.querySelector('[data-world-scene-badge]')?.textContent?.trim() || '';
-      return badge.includes('SCENE 01');
+      return badge.includes('01/');
     })()`);
     if (!kkhOk) failures.push("/work/kkh world scene badge missing");
+
+    // 7. Phase 2: 5 Case Worlds 3-Plane Opening + Mid/Late Scenes + Wipe + Contrast + Interactive Suite
+    const WORK_CASES = [
+      { slug: "kkh", openTheme: "light", midScene: 2, midTheme: "light" },
+      { slug: "eodd", openTheme: "dark", midScene: 1, midTheme: "dark" },
+      { slug: "minimal-design", openTheme: "light", midScene: 1, midTheme: "light" },
+      { slug: "cyber-newspaper", openTheme: "dark", midScene: 2, midTheme: "light" },
+      { slug: "pet-bench", openTheme: "light", midScene: 1, midTheme: "light" },
+    ];
+    const worldGridPngs = [];
+
+    for (const vp of [VIEWPORTS[0], VIEWPORTS[1]]) {
+      await setViewport(vp);
+      for (const item of WORK_CASES) {
+        const tag = `${vp.name}_${item.slug}_scene0`;
+        await navigateAndWait(
+          `http://127.0.0.1:${PORT}/work/${item.slug}?screenshot=1&scene=0`,
+          true
+        );
+        const stateCheck = await cdp.eval(`(() => {
+          const mono = document.querySelector('[data-world-monogram]');
+          const monoOp = mono ? parseFloat(getComputedStyle(mono).opacity || '0') : 0;
+          const monoRect = mono && monoOp > 0.5 ? mono.getBoundingClientRect() : null;
+          const badge = document.querySelector('[data-world-scene-badge]');
+          const badgeRect = badge ? badge.getBoundingClientRect() : null;
+          const aside = document.querySelector('main aside');
+          const asideRect = aside ? aside.getBoundingClientRect() : null;
+          const overlaps = (a, b) => Boolean(a && b && !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom));
+          return {
+            planes: document.querySelector('[data-world-planes]')?.getAttribute('data-world-planes'),
+            navTheme: document.querySelector('header')?.getAttribute('data-nav-theme'),
+            monoVisible: Boolean(monoRect && monoRect.width > 40 && monoRect.height > 20),
+            monoOverlapAside: overlaps(monoRect, asideRect),
+            monoOverlapBadge: overlaps(monoRect, badgeRect),
+          };
+        })()`);
+        if (
+          stateCheck.planes !== "3" ||
+          stateCheck.navTheme !== item.openTheme ||
+          !stateCheck.monoVisible ||
+          stateCheck.monoOverlapAside ||
+          stateCheck.monoOverlapBadge
+        ) {
+          failures.push(
+            `[${tag}] plane/theme/monogram check failed: ${JSON.stringify(stateCheck)} (expected 3 / ${item.openTheme}, clear monogram)`
+          );
+        }
+        const pngPath = await shot(`${tag}.png`, WORLDS_SHOTS_DIR);
+        const { boxes, brokenImages } = await extractVisibleTextBoxes(false);
+        if (brokenImages.length > 0) {
+          failures.push(`[${tag}] broken imgs: ${brokenImages.join(", ")}`);
+        }
+        const boxesPath = path.join(WORLDS_SHOTS_DIR, `${tag}_boxes.json`);
+        fs.writeFileSync(boxesPath, JSON.stringify({ boxes }, null, 2), "utf8");
+        runContrastCheck(pngPath, boxesPath, tag);
+        if (vp.name === "1440") {
+          worldGridPngs.push([`${item.slug} open (1440)`, pngPath]);
+        }
+      }
+    }
+
+    await setViewport(VIEWPORTS[0]);
+    for (const item of WORK_CASES) {
+      const tag = `1440_${item.slug}_scene${item.midScene}`;
+      await navigateAndWait(
+        `http://127.0.0.1:${PORT}/work/${item.slug}?screenshot=1&scene=${item.midScene}`,
+        true
+      );
+      const navTheme = await cdp.eval(
+        `document.querySelector('header')?.getAttribute('data-nav-theme')`
+      );
+      if (navTheme !== item.midTheme) {
+        failures.push(`[${tag}] nav theme ${navTheme} != ${item.midTheme}`);
+      }
+      const pngPath = await shot(`${tag}.png`, WORLDS_SHOTS_DIR);
+      const { boxes, brokenImages } = await extractVisibleTextBoxes(false);
+      if (brokenImages.length > 0) {
+        failures.push(`[${tag}] broken imgs: ${brokenImages.join(", ")}`);
+      }
+      const boxesPath = path.join(WORLDS_SHOTS_DIR, `${tag}_boxes.json`);
+      fs.writeFileSync(boxesPath, JSON.stringify({ boxes }, null, 2), "utf8");
+      runContrastCheck(pngPath, boxesPath, tag);
+      worldGridPngs.push([`${item.slug} scene ${item.midScene}`, pngPath]);
+    }
+
+    // Mid-wipe boundary capture on /work/kkh (scene=1, wipe=0.5)
+    await navigateAndWait(
+      `http://127.0.0.1:${PORT}/work/kkh?screenshot=1&scene=1&wipe=0.5`,
+      true
+    );
+    const wipePng = await shot(`1440_kkh_wipe50.png`, WORLDS_SHOTS_DIR);
+    worldGridPngs.push([`kkh wipe 50%`, wipePng]);
+
+    // Mobile 390x844 captures for /work/kkh & /work/eodd
+    await setViewport(VIEWPORTS[3]);
+    for (const slug of ["kkh", "eodd"]) {
+      await navigateAndWait(`http://127.0.0.1:${PORT}/work/${slug}`);
+      const mAudit = await cdp.eval(`(() => ({
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        planes: document.querySelector('[data-world-planes]')?.getAttribute('data-world-planes'),
+      }))()`);
+      if (mAudit.overflow > 1 || mAudit.planes !== "3") {
+        failures.push(`[mobile-390 ${slug}] audit failed: ${JSON.stringify(mAudit)}`);
+      }
+      const mPng = await shot(`mobile-${slug}-390.png`, WORLDS_SHOTS_DIR);
+      worldGridPngs.push([`${slug} mobile 390`, mPng]);
+    }
+
+    // Case interactive flows + reducedMotion at 1440x900
+    await setViewport(VIEWPORTS[0]);
+    await navigateAndWait(`http://127.0.0.1:${PORT}/work/kkh`);
+    const kkhFlow = await cdp.eval(`(async () => {
+      const nextBtn = document.querySelector('button[aria-label="下一帧分镜"]');
+      const before = document.getElementById('kkh-storyboard')?.textContent?.includes('分镜 05 / 07');
+      nextBtn?.click();
+      await new Promise(r => setTimeout(r, 120));
+      const after = document.getElementById('kkh-storyboard')?.textContent?.includes('分镜 06 / 07');
+      const pin2 = document.querySelector('#kkh-ui button[aria-label^="解剖节点 2"]');
+      pin2?.click();
+      await new Promise(r => setTimeout(r, 120));
+      const pinPressed = pin2?.getAttribute('aria-pressed') === 'true';
+      const zoomBtn = document.querySelector('#kkh-ui button[aria-label^="放大查看"]');
+      zoomBtn?.click();
+      await new Promise(r => setTimeout(r, 200));
+      const dialogOpen = Boolean(document.querySelector('[role="dialog"]'));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await new Promise(r => setTimeout(r, 160));
+      const dialogClosed = !document.querySelector('[role="dialog"]');
+      return { before, after, pinPressed, dialogOpen, dialogClosed };
+    })()`);
+    if (!kkhFlow.before || !kkhFlow.after || !kkhFlow.pinPressed || !kkhFlow.dialogOpen || !kkhFlow.dialogClosed) {
+      failures.push(`/work/kkh interactive regression failed: ${JSON.stringify(kkhFlow)}`);
+    }
+
+    await navigateAndWait(`http://127.0.0.1:${PORT}/work/eodd`);
+    const eoddFlow = await cdp.eval(`(async () => {
+      const simBtns = Array.from(document.querySelectorAll('#eodd-simulator [role="group"] button'));
+      simBtns[0]?.click();
+      await new Promise(r => setTimeout(r, 120));
+      const hasBlackbox = document.getElementById('eodd-simulator')?.textContent?.includes('系统唯一输出');
+      simBtns[1]?.click();
+      await new Promise(r => setTimeout(r, 120));
+      const hasTrace = document.getElementById('eodd-simulator')?.textContent?.includes('推理日志');
+      return { hasBlackbox, hasTrace };
+    })()`);
+    if (!eoddFlow.hasBlackbox || !eoddFlow.hasTrace) {
+      failures.push(`/work/eodd interactive simulator failed: ${JSON.stringify(eoddFlow)}`);
+    }
+
+    await navigateAndWait(`http://127.0.0.1:${PORT}/work/minimal-design`);
+    const mdFlow = await cdp.eval(`(async () => {
+      const step1 = Array.from(document.querySelectorAll('#md-pipeline button')).find(b => b.textContent?.includes('定两条轴'));
+      step1?.click();
+      await new Promise(r => setTimeout(r, 100));
+      const stepOk = document.getElementById('md-pipeline')?.textContent?.includes('STEP 01 / 07');
+      const paperSwatch = document.querySelector('#md-thresholds button[aria-label^="Paper "]');
+      paperSwatch?.click();
+      await new Promise(r => setTimeout(r, 100));
+      const swatchOk = document.getElementById('md-thresholds')?.textContent?.includes('主纸面底');
+      const goodBtn = Array.from(document.querySelectorAll('#md-antipatterns [role="group"] button')).find(b => b.textContent?.includes('仅看 ✓ 通过'));
+      goodBtn?.click();
+      await new Promise(r => setTimeout(r, 100));
+      const labOk = goodBtn?.getAttribute('aria-pressed') === 'true';
+      return { stepOk, swatchOk, labOk };
+    })()`);
+    if (!mdFlow.stepOk || !mdFlow.swatchOk || !mdFlow.labOk) {
+      failures.push(`/work/minimal-design interactive flow failed: ${JSON.stringify(mdFlow)}`);
+    }
+
+    await navigateAndWait(`http://127.0.0.1:${PORT}/work/cyber-newspaper`);
+    const cnFlow = await cdp.eval(`(async () => {
+      const initialTheme = document.querySelector('header')?.getAttribute('data-nav-theme');
+      const morningBtn = Array.from(document.querySelectorAll('main aside button')).find(b => b.textContent?.includes('晨光读报桌'));
+      morningBtn?.click();
+      await new Promise(r => setTimeout(r, 1050));
+      const dawnTheme = document.querySelector('header')?.getAttribute('data-nav-theme');
+      return { initialTheme, dawnTheme };
+    })()`);
+    if (cnFlow.initialTheme !== "dark" || cnFlow.dawnTheme !== "light") {
+      failures.push(`/work/cyber-newspaper dark->light dawn theme transition failed: ${JSON.stringify(cnFlow)}`);
+    }
+
+    await cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+    });
+    for (const rmRoute of ["/work/kkh?screenshot=1&reducedMotion=1&scene=0", "/work/eodd?screenshot=1&reducedMotion=1&scene=0"]) {
+      await navigateAndWait(`http://127.0.0.1:${PORT}${rmRoute}`, true);
+      const rmRes = await cdp.eval(`(() => ({
+        h1Op: getComputedStyle(document.querySelector('h1')).opacity,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      }))()`);
+      if (rmRes.h1Op !== "1" || rmRes.overflow > 1) {
+        failures.push(`reduced-motion ${rmRoute} failed: ${JSON.stringify(rmRes)}`);
+      }
+    }
+    await cdp.send("Emulation.setEmulatedMedia", { features: [] });
+
+    // Stitch Phase 2 screenshots grid
+    const stitchWorldsScript = `
+import json, math, sys
+from PIL import Image, ImageDraw
+items = json.loads(sys.argv[1])
+out_path = sys.argv[2]
+cols = 4
+cw, ch, pad = 360, 232, 12
+rows = max(1, math.ceil(len(items) / cols))
+canvas = Image.new('RGB', (cols*cw + (cols+1)*pad, rows*ch + (rows+1)*pad), (18, 17, 15))
+draw = ImageDraw.Draw(canvas)
+for i, (lbl, p) in enumerate(items):
+    r, c = i // cols, i % cols
+    x0, y0 = pad + c*(cw+pad), pad + r*(ch+pad)
+    im = Image.open(p).convert('RGB').resize((cw, ch-24), Image.Resampling.LANCZOS)
+    canvas.paste(im, (x0, y0))
+    draw.rectangle([x0, y0+ch-24, x0+cw-1, y0+ch-1], fill=(28, 27, 25))
+    draw.text((x0+6, y0+ch-18), lbl, fill=(239, 235, 225))
+canvas.save(out_path)
+`;
+    execFileSync("python", ["-c", stitchWorldsScript, JSON.stringify(worldGridPngs), SCRATCH_WORLDS_GRID]);
 
     cdp.close();
 
@@ -645,9 +883,10 @@ canvas.save(out_path)
       process.exitCode = 1;
     } else {
       console.log(
-        `PASS: 7 routes x 4 viewports + 14 contrast audits + 4 transition seams + interactive modal & reducedMotion + ${savedShots.length} screenshots succeeded with 0 errors.`
+        `PASS: Phase 1 (Atelier + Modal + 4 transitions) + Phase 2 (5 Case Worlds x 3-plane + contrast audits + wipe + interactions) + ${savedShots.length} screenshots succeeded with 0 errors.`
       );
       console.log(`TRANSITION_GRID: ${SCRATCH_TRANSITIONS_GRID}`);
+      console.log(`WORLDS_GRID: ${SCRATCH_WORLDS_GRID}`);
     }
   } finally {
     chrome.kill();

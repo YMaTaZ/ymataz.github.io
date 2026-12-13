@@ -143,39 +143,70 @@ html.lenis body {
   font-variant-numeric: tabular-nums;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .prose-measure {
   max-width: 36em;
 }
 
 /* Diegetic architectural planes embedded inside spatial worlds */
 .world-plane-light {
-  background-color: rgba(239, 235, 225, 0.92);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid #C3BEB2;
-  color: #353430;
-  --color-ink-title: #21201E;
-  --color-ink-sub: #2C2B28;
-  --color-ink-body: #353430;
-  --color-ink-muted: #57544D;
+  background-color: rgba(244, 240, 231, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(28, 27, 25, 0.22);
+  color: #2C2B28;
+  --color-ink-title: #1C1B19;
+  --color-ink-sub: #262522;
+  --color-ink-body: #2C2B28;
+  --color-ink-muted: #524F48;
+  --color-accent: #A6342B;
   --color-rule: #C3BEB2;
   --color-rule-mid: #D1CCC0;
   --color-rule-soft: #DDD8CC;
 }
 
 .world-plane-dark {
-  background-color: rgba(20, 19, 17, 0.90);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(239, 235, 225, 0.2);
-  color: #E6E1D5;
+  background-color: rgba(13, 13, 12, 0.93);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(239, 235, 225, 0.22);
+  color: #ECE7DC;
   --color-ink-title: #EFEBE1;
-  --color-ink-sub: #E6E1D5;
-  --color-ink-body: #DCD7CC;
-  --color-ink-muted: #B8B2A6;
-  --color-rule: rgba(239, 235, 225, 0.24);
+  --color-ink-sub: #ECE7DC;
+  --color-ink-body: #ECE7DC;
+  --color-ink-muted: #C2BCB0;
+  --color-accent: #E05246;
+  --color-rule: rgba(239, 235, 225, 0.26);
   --color-rule-mid: rgba(239, 235, 225, 0.20);
   --color-rule-soft: rgba(239, 235, 225, 0.14);
+}
+
+.world-plane-dark .bg-accent {
+  background-color: #A6342B;
+  color: #EFEBE1;
+}
+
+.world-plane-dark .bg-accent.border-accent {
+  border-color: #E05246;
+}
+
+.world-plane-dark .swiss-btn-primary {
+  background-color: #A6342B;
+  border-color: #E05246;
+  color: #EFEBE1;
+}
+
+.world-plane-dark .swiss-btn-primary:hover {
+  background-color: #8C2A22;
+  border-color: #E05246;
 }
 
 /* Safe high-contrast vermilion (#E05246 = 4.83:1 on #141311) for text/borders on dark planes */
@@ -418,7 +449,8 @@ html.lenis body {
 }
 
 /* Archival Drafting & Darkroom Atelier 2.5D Surfaces */
-.atelier-cover-frame {
+.atelier-cover-frame,
+.case-cover-frame {
   position: absolute;
   top: 50%;
   left: 50%;

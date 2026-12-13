@@ -33,6 +33,7 @@ export function AboutPage() {
                 "linear-gradient(180deg, rgba(239,235,225,0.88) 0%, rgba(239,235,225,0.93) 48%, #EFEBE1 100%)",
             }}
           />
+          <div className="atelier-grid-light-overlay opacity-75" />
         </div>
 
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-10 lg:py-16">
@@ -43,9 +44,9 @@ export function AboutPage() {
                 className="inline-block w-2 h-2 bg-accent shrink-0"
                 aria-hidden="true"
               />
-              <span>SCENE 04 · 档案登记台</span>
+              <span>ARCHIVAL REGISTRY · 档案登记台</span>
               <span className="text-ink-muted font-mono">
-                ARCHIVAL REGISTRY DESK
+                WORKBOOK & VERIFICATION
               </span>
             </div>
             <div className="text-ink-muted font-mono">

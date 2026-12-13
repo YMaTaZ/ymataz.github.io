@@ -43,6 +43,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [homeAct, setHomeAct] = useState<AtelierActKey>("cover");
   const [homeTheme, setHomeTheme] = useState<"dark" | "light">("dark");
+  const [workTheme, setWorkTheme] = useState<"dark" | "light">("light");
   const [showChrome, setShowChrome] = useState(false);
   const [topHovered, setTopHovered] = useState(false);
 
@@ -59,7 +60,10 @@ export function Navbar() {
     setMobileOpen(false);
     setCasesOpen(false);
     setAuditOpen(false);
-  }, [pathname, hash]);
+    if (!isWorkRoute) {
+      setWorkTheme("light");
+    }
+  }, [pathname, hash, isWorkRoute]);
 
   useEffect(() => {
     let raf = 0;
@@ -77,13 +81,20 @@ export function Navbar() {
       setHomeTheme(detail.theme);
       setShowChrome(detail.showChrome);
     };
+    const onWorldTheme = (e: Event) => {
+      const detail = (e as CustomEvent<{ theme?: "dark" | "light" }>).detail;
+      if (!detail?.theme) return;
+      setWorkTheme(detail.theme);
+    };
 
     syncNativeScroll();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("yy-atelier-state", onAtelierState);
+    window.addEventListener("yy-world-theme", onWorldTheme);
     return () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("yy-atelier-state", onAtelierState);
+      window.removeEventListener("yy-world-theme", onWorldTheme);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
@@ -143,15 +154,19 @@ export function Navbar() {
     navigate(`/${item.hash}`);
   };
 
-  const isDarkTheme = isHome ? homeTheme === "dark" : false;
+  const isDarkTheme = isHome ? homeTheme === "dark" : isWorkRoute ? workTheme === "dark" : false;
   // On desktop homepage cover at p=0 (before scrolling), keep opening cinema frame clean until scroll or hover
   const desktopChromeHidden =
     isHome && !showChrome && !topHovered && !casesOpen && !auditOpen && !mobileOpen && !showGrid && !showAudit;
 
   const barSurfaceClass = isDarkTheme
-    ? "bg-[#0D0D0C]/88 backdrop-blur-md text-[#EFEBE1]"
+    ? scrolled || showAudit || mobileOpen || casesOpen || auditOpen
+      ? "bg-[#0D0D0C]/92 backdrop-blur-md border-b border-[#EFEBE1]/18 text-[#EFEBE1]"
+      : "bg-[#0D0D0C]/78 backdrop-blur-md text-[#EFEBE1]"
     : scrolled || !isHome || showAudit || mobileOpen || casesOpen || auditOpen
-    ? "bg-[#EAE4D7]/94 backdrop-blur-md border-b border-[#1C1B19]/15 text-[#1C1B19]"
+    ? isWorkRoute && !scrolled && !showAudit && !mobileOpen && !casesOpen && !auditOpen
+      ? "bg-[#EAE4D7]/78 backdrop-blur-md text-[#1C1B19]"
+      : "bg-[#EAE4D7]/94 backdrop-blur-md border-b border-[#1C1B19]/15 text-[#1C1B19]"
     : "bg-[#EAE4D7]/82 backdrop-blur-sm text-[#1C1B19]";
 
   const linkClass = (active: boolean) =>

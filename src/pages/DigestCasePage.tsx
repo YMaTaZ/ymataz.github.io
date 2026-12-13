@@ -59,7 +59,7 @@ export function DigestCasePage() {
         <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
           流式容错管线与异常态状态机
         </h2>
-        <p className="mt-3 text-[15px] text-ink-body prose-measure">
+        <p className="mt-3 py-0.5 text-[15px] leading-[1.68] text-ink-body prose-measure">
           标准由人定，模型只做整理；面对真实网络抖动与长生成截断，核心原则是「失败要看得见，上游挂了就直报上游挂了，绝不靠空白加载圈掩盖故障」。
         </p>
 
@@ -98,7 +98,7 @@ export function DigestCasePage() {
             <h3 className="text-[16px] font-bold text-ink-title">
               难题 01 · 宿主换肤导致字色发虚
             </h3>
-            <p className="mt-2 text-[14px] leading-[1.62] text-ink-body">
+            <p className="mt-2 py-0.5 text-[14px] leading-[1.68] text-ink-body">
               <b>解法：</b>锁死瑞士表格骨相，随背景亮度重算正文黑白并加深强调色；无头浏览器实测{" "}
               <b className="text-accent">3 主题 × 42 项全达标（最低 4.74:1）</b>。
             </p>
@@ -108,7 +108,7 @@ export function DigestCasePage() {
             <h3 className="text-[16px] font-bold text-ink-title">
               难题 02 · 30s 超时、上游挂断与截断
             </h3>
-            <p className="mt-2 text-[14px] leading-[1.62] text-ink-body">
+            <p className="mt-2 py-0.5 text-[14px] leading-[1.68] text-ink-body">
               <b>解法：</b>13 提交中 5 次攻坚异常态：改流式破 30s RPC 上限、故障直报真实上游、
               <b className="text-accent">截断时抢救已生成段落并显性标明状态</b>。
             </p>
@@ -118,7 +118,7 @@ export function DigestCasePage() {
             <h3 className="text-[16px] font-bold text-ink-title">
               难题 03 · 自动化插件越权引发不信任
             </h3>
-            <p className="mt-2 text-[14px] leading-[1.62] text-ink-body">
+            <p className="mt-2 py-0.5 text-[14px] leading-[1.68] text-ink-body">
               <b>解法：</b>坚守最小权限原则，仅开 8 个公开域名与模型推理，明确拒绝读会话、派生进程、读凭证与写本地磁盘。
             </p>
           </article>

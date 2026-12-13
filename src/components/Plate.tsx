@@ -58,8 +58,8 @@ export function Plate({
           aria-hidden="true"
           className={`absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-1 text-[13px] font-bold border opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 ${
             dark
-              ? "bg-stage-dark/90 text-paper border-paper/30"
-              : "bg-paper/95 text-ink-title border-rule"
+              ? "bg-[#141311] text-[#EFEBE1] border-[#EFEBE1]/35"
+              : "bg-[#F4F0E7] text-[#1C1B19] border-rule"
           }`}
         >
           <MagnifyingGlassPlus size={14} weight="regular" />

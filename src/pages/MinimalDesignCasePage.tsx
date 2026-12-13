@@ -329,7 +329,7 @@ export function MinimalDesignCasePage() {
                 type="button"
                 aria-pressed={labMode === mode.id}
                 onClick={() => setLabMode(mode.id as "compare" | "bad" | "good")}
-                className={`min-h-[40px] px-3 text-[13px] font-bold cursor-pointer transition-colors ${
+                className={`min-h-[44px] px-3 text-[13px] font-bold cursor-pointer transition-colors ${
                   labMode === mode.id
                     ? "bg-ink-title text-paper"
                     : "bg-plate text-ink-title hover:bg-paper-alt"
@@ -411,7 +411,7 @@ export function MinimalDesignCasePage() {
                   <div className="text-[13px] font-bold text-accent">
                     ✕ 拒绝 · 灰底浅灰字（2.1:1）
                   </div>
-                  <div className="bg-[#E6E1D5] p-3">
+                  <div data-qa-ignore-contrast="true" className="bg-[#E6E1D5] p-3">
                     <div
                       className="text-[14px]"
                       style={{ color: "rgba(26,26,26,0.28)" }}

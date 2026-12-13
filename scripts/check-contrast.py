@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 HEX_RE = re.compile(r"^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$", re.I)
 RGB_RE = re.compile(
@@ -91,11 +92,12 @@ def patch_bg_stats(
     fg_alpha: float,
     fg_luma: float,
 ) -> Dict[str, Any]:
-    patch = rgb[y0:y1, x0:x1].reshape(-1, 3).astype(np.float64)
-    total = patch.shape[0]
+    patch_2d = rgb[y0:y1, x0:x1].astype(np.float64)
+    total = patch_2d.shape[0] * patch_2d.shape[1]
     if total == 0:
         return {"ratios": np.array([1.0]), "std": 0.0, "med_bg_rgb": [0, 0, 0]}
 
+    patch = patch_2d.reshape(-1, 3)
     fr, fg, fb = fg_rgb
     translucent = fg_alpha < 0.999
     if translucent:
@@ -110,7 +112,21 @@ def patch_bg_stats(
     dg = patch[:, 1] - mg
     db = patch[:, 2] - mb
     bg_mask = (dr * dr + dg * dg + db * db) > (38.0 * 38.0)
-    bg_pixels = patch if int(bg_mask.sum()) < max(20, int(0.45 * total)) else patch[bg_mask]
+
+    if not translucent and patch_2d.shape[0] >= 7 and patch_2d.shape[1] >= 7:
+        ru8_all = np.clip(patch_2d[..., 0], 0, 255).astype(np.uint8)
+        gu8_all = np.clip(patch_2d[..., 1], 0, 255).astype(np.uint8)
+        bu8_all = np.clip(patch_2d[..., 2], 0, 255).astype(np.uint8)
+        luma_2d = 0.2126 * LIN_LUT[ru8_all] + 0.7152 * LIN_LUT[gu8_all] + 0.0722 * LIN_LUT[bu8_all]
+        is_dark_fg = fg_luma < float(np.median(luma_2d))
+        bg_est = ndimage.percentile_filter(luma_2d, 85 if is_dark_fg else 15, size=7)
+        fringe_mask = (
+            ((fg_luma < bg_est) & (luma_2d < bg_est - 0.05) & (luma_2d >= fg_luma - 0.05))
+            | ((fg_luma > bg_est) & (luma_2d > bg_est + 0.05) & (luma_2d <= fg_luma + 0.05))
+        ).ravel()
+        bg_mask = bg_mask & ~fringe_mask
+
+    bg_pixels = patch if int(bg_mask.sum()) < max(20, int(0.35 * total)) else patch[bg_mask]
 
     ru8 = bg_pixels[:, 0].astype(np.uint8)
     gu8 = bg_pixels[:, 1].astype(np.uint8)

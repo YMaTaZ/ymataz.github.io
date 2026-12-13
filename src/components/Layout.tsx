@@ -27,9 +27,9 @@ export function Layout({ children }: { children: ReactNode }) {
     start();
     reset();
 
-    // Do not reset scroll when QA ?screenshot=1&p= is inspecting a fixed stage stop
+    // Do not reset scroll when QA ?screenshot=1 is inspecting a fixed stage stop or case-world scene
     const sp = new URLSearchParams(window.location.search);
-    if (isHome && sp.has("p")) {
+    if ((isHome && sp.has("p")) || (pathname.startsWith("/work/") && sp.has("scene"))) {
       return;
     }
 
