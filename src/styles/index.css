@@ -252,8 +252,17 @@ html.lenis body {
 
 .paper-sheet {
   background-color: var(--color-plate);
+  background-image:
+    linear-gradient(155deg, rgba(251, 248, 242, 0.91) 0%, rgba(248, 245, 238, 0.93) 65%, rgba(242, 238, 229, 0.95) 100%),
+    url("/images/worlds/archive/archive-paper-sheet.webp");
+  background-size: cover;
+  background-position: center;
   color: #353430;
-  border: 1px solid #C3BEB2;
+  border: 1px solid rgba(195, 190, 178, 0.95);
+  box-shadow:
+    0 24px 48px -20px rgba(33, 32, 30, 0.26),
+    0 4px 12px -2px rgba(33, 32, 30, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
   --color-ink-title: #21201E;
   --color-ink-sub: #2C2B28;
   --color-ink-body: #353430;
@@ -261,6 +270,64 @@ html.lenis body {
   --color-rule: #C3BEB2;
   --color-rule-mid: #D1CCC0;
   --color-rule-soft: #DDD8CC;
+}
+
+/* Block 00 Real Photographed Cotton Rag Paper Sheets (non-rectangular RGBA cutouts) */
+.real-paper-sheet {
+  position: relative;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #353430;
+  --color-ink-title: #21201E;
+  --color-ink-sub: #2C2B28;
+  --color-ink-body: #353430;
+  --color-ink-muted: #57544D;
+  --color-rule: #B9B2A4;
+  --color-rule-mid: #C8C1B3;
+  --color-rule-soft: #D6CFC1;
+}
+
+.real-paper-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  filter:
+    drop-shadow(0 24px 28px rgba(28, 24, 19, 0.23))
+    drop-shadow(0 4px 8px rgba(28, 24, 19, 0.14));
+}
+
+.real-paper-surface-back {
+  filter:
+    drop-shadow(0 12px 16px rgba(28, 24, 19, 0.16))
+    drop-shadow(0 2px 5px rgba(28, 24, 19, 0.11));
+}
+
+.real-paper-ink {
+  mix-blend-mode: multiply;
+}
+
+.real-paper-actions {
+  isolation: isolate;
+  mix-blend-mode: normal;
+}
+
+@media (max-width: 767px) {
+  .real-paper-sheet {
+    background-color: #F3EEE3;
+    background-image:
+      linear-gradient(155deg, rgba(250, 246, 238, 0.22) 0%, rgba(242, 236, 224, 0.36) 100%),
+      url("/images/worlds/archive/archive-paper-sheet.webp");
+    background-size: cover;
+    background-position: center;
+    box-shadow:
+      0 16px 28px -12px rgba(28, 24, 19, 0.26),
+      0 2px 6px rgba(28, 24, 19, 0.12);
+  }
 }
 
 .swiss-link {

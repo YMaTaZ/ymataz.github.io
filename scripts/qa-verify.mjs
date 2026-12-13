@@ -23,6 +23,7 @@ const MIME = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
+  ".mp4": "video/mp4",
   ".woff2": "font/woff2",
   ".pdf": "application/pdf",
 };
@@ -414,7 +415,7 @@ async function main() {
     const openStep1 = await cdp.eval(`(async () => {
       const btn = document.querySelector('[data-open-dossier="true"]');
       btn?.click();
-      await new Promise(r => setTimeout(r, 700));
+      await new Promise(r => setTimeout(r, 2100));
       const sheet1 = document.getElementById('dossier-sheet-1');
       const sheet2 = document.getElementById('dossier-sheet-2');
       const rect1 = sheet1 ? sheet1.getBoundingClientRect() : null;
@@ -469,17 +470,59 @@ async function main() {
       document.querySelector('[data-dossier-next-sheet="true"]')?.click();
       await new Promise(r => setTimeout(r, 650));
       document.querySelector('[data-enter-hall="true"]')?.click();
-      await new Promise(r => setTimeout(r, 850));
+      await new Promise(r => setTimeout(r, 950));
       const hall = document.getElementById('hall');
+      const header = document.querySelector('header');
       return {
         hallTop: hall ? Math.round(hall.getBoundingClientRect().top) : null,
         scrollY: Math.round(window.scrollY),
+        navActive: header?.getAttribute('data-nav-active'),
+        navTheme: header?.getAttribute('data-nav-theme'),
       };
     })()`);
-    if (enterHall.hallTop === null || Math.abs(enterHall.hallTop) > 150) {
-      failures.push(`Scene 1 [data-enter-hall] transition failed: ${JSON.stringify(enterHall)}`);
+    if (
+      enterHall.hallTop === null ||
+      Math.abs(enterHall.hallTop) > 150 ||
+      enterHall.navActive !== "hall" ||
+      enterHall.navTheme !== "dark"
+    ) {
+      failures.push(`Scene 1 [data-enter-hall] or Navbar sync failed: ${JSON.stringify(enterHall)}`);
     }
     await shot("scene2-hall-1440.png");
+
+    // 3a2. Navbar explicit toggle check: clicking 00 档案 -> light + dossier active, then 01 展厅 -> dark + hall active
+    const navToggleCheck = await cdp.eval(`(async () => {
+      const dossierLink = Array.from(document.querySelectorAll('header nav a')).find(a => a.textContent?.includes('00 档案'));
+      const hallLink = Array.from(document.querySelectorAll('header nav a')).find(a => a.textContent?.includes('01 展厅'));
+      dossierLink?.click();
+      await new Promise(r => setTimeout(r, 900));
+      const h = document.querySelector('header');
+      const stateAtDossier = {
+        active: h?.getAttribute('data-nav-active'),
+        theme: h?.getAttribute('data-nav-theme'),
+        dossierCurrent: dossierLink?.getAttribute('aria-current'),
+        hallCurrent: hallLink?.getAttribute('aria-current'),
+      };
+      hallLink?.click();
+      await new Promise(r => setTimeout(r, 900));
+      const stateAtHall = {
+        active: h?.getAttribute('data-nav-active'),
+        theme: h?.getAttribute('data-nav-theme'),
+        dossierCurrent: dossierLink?.getAttribute('aria-current'),
+        hallCurrent: hallLink?.getAttribute('aria-current'),
+      };
+      return { stateAtDossier, stateAtHall };
+    })()`);
+    if (
+      navToggleCheck.stateAtDossier.active !== "dossier" ||
+      navToggleCheck.stateAtDossier.theme !== "light" ||
+      navToggleCheck.stateAtDossier.dossierCurrent !== "location" ||
+      navToggleCheck.stateAtHall.active !== "hall" ||
+      navToggleCheck.stateAtHall.theme !== "dark" ||
+      navToggleCheck.stateAtHall.hallCurrent !== "location"
+    ) {
+      failures.push(`Navbar 00/01 sync & dark/light transition failed: ${JSON.stringify(navToggleCheck)}`);
+    }
 
     // 3b. Scene 2 Archive Hall Pillar Switching + Spread Overlay + 4-Field Briefing
     const hallPillarCheck = await cdp.eval(`(async () => {

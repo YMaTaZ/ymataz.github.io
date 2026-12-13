@@ -1,5 +1,11 @@
 export const ARCHIVE_ASSETS = {
   deskSurface: "/images/worlds/archive/desk-surface.webp",
+  dossierClosedStage: "/images/worlds/archive/dossier-closed-stage.webp",
+  dossierOpenStage: "/images/worlds/archive/dossier-open-stage.webp",
+  archivePaperSheet: "/images/worlds/archive/archive-paper-sheet.webp",
+  paperSheet01: "/images/worlds/archive/paper-sheet-01.webp",
+  paperSheet02: "/images/worlds/archive/paper-sheet-02.webp",
+  dossierOpenVideo: "/video/dossier-open.mp4",
   dossierPortrait: "/images/worlds/archive/dossier-portrait-bw.webp",
   hallBackdrop: "/images/worlds/archive/hall-backdrop.webp",
   pedestalStone: "/images/worlds/archive/pedestal-stone.webp",

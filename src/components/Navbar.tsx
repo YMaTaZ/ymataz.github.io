@@ -20,7 +20,15 @@ export function Navbar() {
   const { showGrid, showAudit, toggleGrid, toggleAudit } = useInspector();
   const { scrollTo } = useSmoothScroll();
 
+  const isHome = pathname === "/";
+  const isWorkRoute = pathname.startsWith("/work/");
+  const portfolioPdf = DOWNLOAD_ASSETS[0];
+
   const [scrolled, setScrolled] = useState(false);
+  const [homeSection, setHomeSection] = useState<"dossier" | "hall">(() =>
+    hash === "#hall" ? "hall" : "dossier"
+  );
+  const [isDarkHallBar, setIsDarkHallBar] = useState(() => isHome && hash === "#hall");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [casesOpen, setCasesOpen] = useState(false);
   const [auditOpen, setAuditOpen] = useState(false);
@@ -29,11 +37,9 @@ export function Navbar() {
   const casesBtnRef = useRef<HTMLButtonElement>(null);
   const auditMenuRef = useRef<HTMLDivElement>(null);
   const auditBtnRef = useRef<HTMLButtonElement>(null);
+  const navLockRef = useRef<{ section: "dossier" | "hall"; until: number } | null>(null);
 
-  const isHome = pathname === "/";
-  const isWorkRoute = pathname.startsWith("/work/");
   const solidBar = !isHome || scrolled || showAudit || mobileOpen || casesOpen || auditOpen;
-  const portfolioPdf = DOWNLOAD_ASSETS[0];
 
   useEffect(() => {
     setMobileOpen(false);
@@ -42,11 +48,67 @@ export function Navbar() {
   }, [pathname, hash]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!isHome) {
+      setIsDarkHallBar(false);
+      return;
+    }
+    const target: "dossier" | "hall" = hash === "#hall" ? "hall" : "dossier";
+    setHomeSection(target);
+    setIsDarkHallBar(target === "hall");
+  }, [isHome, hash]);
+
+  useEffect(() => {
+    let raf = 0;
+    const syncScrollState = () => {
+      raf = 0;
+      setScrolled(window.scrollY > 36);
+      if (!isHome) {
+        setIsDarkHallBar(false);
+        return;
+      }
+
+      const lock = navLockRef.current;
+      if (lock && performance.now() < lock.until) {
+        setHomeSection(lock.section);
+        setIsDarkHallBar(lock.section === "hall");
+        return;
+      }
+      navLockRef.current = null;
+
+      const hallEl = document.getElementById("hall");
+      if (!hallEl) return;
+      const rect = hallEl.getBoundingClientRect();
+      const triggerY = Math.min(window.innerHeight * 0.42, 340);
+      const nextSection: "dossier" | "hall" = rect.top <= triggerY ? "hall" : "dossier";
+      const inDarkBand = rect.top <= 72 && rect.bottom > 56;
+      setHomeSection((prev) => (prev === nextSection ? prev : nextSection));
+      setIsDarkHallBar((prev) => (prev === inDarkBand ? prev : inDarkBand));
+    };
+
+    const scheduleSync = () => {
+      if (!raf) raf = requestAnimationFrame(syncScrollState);
+    };
+
+    const onCustomSection = (e: Event) => {
+      const detail = (e as CustomEvent<"dossier" | "hall">).detail;
+      if (detail === "dossier" || detail === "hall") {
+        navLockRef.current = { section: detail, until: performance.now() + 850 };
+        setHomeSection(detail);
+        setIsDarkHallBar(detail === "hall");
+      }
+    };
+
+    syncScrollState();
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", scheduleSync, { passive: true });
+    window.addEventListener("yy-home-section", onCustomSection);
+    return () => {
+      window.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", scheduleSync);
+      window.removeEventListener("yy-home-section", onCustomSection);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [isHome]);
 
   useEffect(() => {
     if (!casesOpen && !auditOpen) return;
@@ -86,39 +148,70 @@ export function Navbar() {
     setMobileOpen(false);
     setCasesOpen(false);
     setAuditOpen(false);
+    navLockRef.current = { section: targetId, until: performance.now() + 850 };
+    setHomeSection(targetId);
+    setIsDarkHallBar(targetId === "hall");
 
     if (pathname === "/") {
-      const el = document.getElementById(targetId);
-      if (el) {
-        scrollTo(el, { offset: targetId === "dossier" ? 0 : -56 });
-        if (window.location.hash !== `#${targetId}`) {
-          window.history.replaceState(null, "", `/#${targetId}`);
+      if (targetId === "dossier") {
+        scrollTo(0, { duration: 0.65 });
+      } else {
+        const el = document.getElementById("hall");
+        if (el) {
+          scrollTo(el, { offset: -56, duration: 0.7 });
         }
-        return;
       }
+      if (window.location.hash !== `#${targetId}`) {
+        window.history.replaceState(null, "", `/#${targetId}`);
+      }
+      return;
     }
     navigate(`/#${targetId}`);
   };
 
-  const dossierActive = isHome && hash !== "#hall";
-  const hallActive = isHome && hash === "#hall";
+  const dossierActive = isHome && homeSection === "dossier";
+  const hallActive = isHome && homeSection === "hall";
+
+  const barSurfaceClass = isDarkHallBar
+    ? "bg-[#141311]/92 backdrop-blur-md border-b border-[#EFEBE1]/15 text-[#EFEBE1]"
+    : solidBar
+    ? "bg-paper/95 backdrop-blur-md border-b border-rule text-ink-title"
+    : "bg-paper/85 backdrop-blur-sm border-b border-rule/60 text-ink-title";
+
+  const linkClass = (active: boolean) =>
+    `min-h-[44px] inline-flex items-center text-[14px] whitespace-nowrap border-b-2 transition-colors duration-200 tabular-nums ${
+      isDarkHallBar
+        ? active
+          ? "border-[#E05246] text-[#EFEBE1] font-bold"
+          : "border-transparent text-[#C9C3B6] hover:text-[#EFEBE1] hover:border-[#EFEBE1]/35"
+        : active
+        ? "border-accent text-ink-title font-bold"
+        : "border-transparent text-ink-body hover:text-ink-title hover:border-rule"
+    }`;
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-colors duration-200 no-print ${
-        solidBar
-          ? "bg-paper/95 backdrop-blur-md border-b border-rule"
-          : "bg-paper/88 backdrop-blur-sm border-b border-rule/70"
-      }`}
+      data-nav-active={isHome ? homeSection : pathname}
+      data-nav-theme={isDarkHallBar ? "dark" : "light"}
+      className={`fixed top-0 inset-x-0 z-40 transition-colors duration-300 no-print ${barSurfaceClass}`}
     >
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 h-14 flex items-center justify-between gap-3">
         <Link
-          to="/"
-          onClick={() => handleAnchorNav("dossier")}
-          className="inline-flex items-center gap-2.5 min-h-[44px] font-bold text-[16px] tracking-tight text-ink-title shrink-0"
+          to="/#dossier"
+          onClick={(e) => {
+            if (pathname === "/") {
+              e.preventDefault();
+              handleAnchorNav("dossier");
+            }
+          }}
+          className={`inline-flex items-center gap-2.5 min-h-[44px] font-bold text-[16px] tracking-tight shrink-0 transition-colors ${
+            isDarkHallBar ? "text-[#EFEBE1]" : "text-ink-title"
+          }`}
         >
           <span
-            className="inline-block w-2.5 h-2.5 bg-accent shrink-0"
+            className={`inline-block w-2.5 h-2.5 shrink-0 ${
+              isDarkHallBar ? "bg-[#E05246]" : "bg-accent"
+            }`}
             aria-hidden="true"
           />
           <span>袁烨</span>
@@ -131,30 +224,24 @@ export function Navbar() {
         >
           <a
             href="/#dossier"
+            aria-current={dossierActive ? "location" : undefined}
             onClick={(e) => {
               e.preventDefault();
               handleAnchorNav("dossier");
             }}
-            className={`min-h-[44px] inline-flex items-center text-[14px] whitespace-nowrap border-b-2 transition-colors duration-150 tabular-nums ${
-              dossierActive
-                ? "border-accent text-ink-title font-bold"
-                : "border-transparent text-ink-body hover:text-ink-title hover:border-rule"
-            }`}
+            className={linkClass(dossierActive)}
           >
             00 档案
           </a>
 
           <a
             href="/#hall"
+            aria-current={hallActive ? "location" : undefined}
             onClick={(e) => {
               e.preventDefault();
               handleAnchorNav("hall");
             }}
-            className={`min-h-[44px] inline-flex items-center text-[14px] whitespace-nowrap border-b-2 transition-colors duration-150 tabular-nums ${
-              hallActive
-                ? "border-accent text-ink-title font-bold"
-                : "border-transparent text-ink-body hover:text-ink-title hover:border-rule"
-            }`}
+            className={linkClass(hallActive)}
           >
             01 展厅
           </a>
@@ -170,11 +257,7 @@ export function Navbar() {
               aria-expanded={casesOpen}
               aria-haspopup="menu"
               aria-controls="nav-cases-menu"
-              className={`min-h-[44px] inline-flex items-center gap-1 text-[14px] whitespace-nowrap border-b-2 transition-colors duration-150 cursor-pointer ${
-                isWorkRoute || casesOpen
-                  ? "border-accent text-ink-title font-bold"
-                  : "border-transparent text-ink-body hover:text-ink-title hover:border-rule"
-              }`}
+              className={`${linkClass(isWorkRoute || casesOpen)} gap-1 cursor-pointer`}
             >
               <span>全部案例</span>
               <CaretDown
@@ -230,13 +313,7 @@ export function Navbar() {
 
           <NavLink
             to="/about"
-            className={({ isActive }) =>
-              `min-h-[44px] inline-flex items-center text-[14px] whitespace-nowrap border-b-2 transition-colors duration-150 ${
-                isActive
-                  ? "border-accent text-ink-title font-bold"
-                  : "border-transparent text-ink-body hover:text-ink-title hover:border-rule"
-              }`
-            }
+            className={({ isActive }) => linkClass(isActive)}
           >
             关于与 PDF
           </NavLink>
@@ -256,7 +333,11 @@ export function Navbar() {
               aria-haspopup="true"
               aria-controls="nav-audit-popover"
               className={`min-h-[44px] px-3 inline-flex items-center gap-1.5 text-[13px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
-                auditOpen || showGrid || showAudit
+                isDarkHallBar
+                  ? auditOpen || showGrid || showAudit
+                    ? "bg-[#EFEBE1] text-[#141311] border-[#EFEBE1]"
+                    : "bg-[#1F1D1A] text-[#EFEBE1] border-[#EFEBE1]/25 hover:border-[#EFEBE1]"
+                  : auditOpen || showGrid || showAudit
                   ? "bg-ink-title text-paper border-ink-title"
                   : "bg-paper/90 text-ink-title border-rule hover:border-ink-title"
               }`}
@@ -339,7 +420,11 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-drawer"
           aria-label={mobileOpen ? "关闭导航菜单" : "打开导航菜单"}
-          className="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center border border-rule bg-paper/90 text-ink-title cursor-pointer"
+          className={`md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center border cursor-pointer transition-colors ${
+            isDarkHallBar
+              ? "border-[#EFEBE1]/30 bg-[#1F1D1A] text-[#EFEBE1]"
+              : "border-rule bg-paper/90 text-ink-title"
+          }`}
         >
           {mobileOpen ? (
             <X size={20} weight="bold" aria-hidden="true" />

@@ -27,17 +27,30 @@ interface DossierOpeningStageProps {
   onEnterHall: () => void;
 }
 
+const STEPS_RAIL = [
+  { id: 0 as const, code: "01", label: "封袋档案" },
+  { id: 1 as const, code: "02", label: "卷首主张" },
+  { id: 2 as const, code: "03", label: "实证能力" },
+];
+
 /**
- * Scene 1: Warm Daylight Archive Desk + Tactile Manila Dossier Opening & Physical Sheet Shuffle (1 <-> 2).
+ * Scene 1: Parfait Builder-calibrated Photographic Studio Tabletop Stage.
+ * Real vertical brown kraft string-tie archival envelope + physically attached vertical-Gaussian-blurred B&W portrait
+ * + chained 4s opening video at 2x speed + real cotton paper sheets (1 <-> 2 shuffle).
  */
 export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
   const outerRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
-  const beamRef = useRef<HTMLDivElement>(null);
-  const dockedFolderRef = useRef<HTMLElement>(null);
   const sheetStackRef = useRef<HTMLDivElement>(null);
+  const sheet1Ref = useRef<HTMLElement>(null);
+  const sheet2Ref = useRef<HTMLElement>(null);
+  const dockedAttachmentRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const stRef = useRef<ScrollTrigger | null>(null);
   const programmaticScrollRef = useRef(false);
+  const prevStepRef = useRef<DossierStep>(0);
+  const videoTimerRef = useRef<number | null>(null);
+  const videoTimeoutRef = useRef<number | null>(null);
 
   const { scrollTo, isReducedMotion } = useSmoothScroll();
 
@@ -47,24 +60,202 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
     const narrow = window.innerWidth < 768;
     return reduced || narrow ? 1 : 0;
   });
-  const [deskImgFailed, setDeskImgFailed] = useState(false);
+  const [sheetsVisible, setSheetsVisible] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const narrow = window.innerWidth < 768;
+    return Boolean(reduced || narrow);
+  });
+  const [chromeYielding, setChromeYielding] = useState(false);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [closedImgFailed, setClosedImgFailed] = useState(false);
+  const [openImgFailed, setOpenImgFailed] = useState(false);
   const [portraitFailed, setPortraitFailed] = useState(false);
+  const [sheet1ImgFailed, setSheet1ImgFailed] = useState(false);
+  const [sheet2ImgFailed, setSheet2ImgFailed] = useState(false);
 
   const portfolioPdf = DOWNLOAD_ASSETS[0];
 
-  // Keep reduced motion / mobile in an open accessible non-pinned state
+  const clearVideoTimers = useCallback(() => {
+    if (videoTimerRef.current !== null) {
+      window.clearTimeout(videoTimerRef.current);
+      videoTimerRef.current = null;
+    }
+    if (videoTimeoutRef.current !== null) {
+      window.clearTimeout(videoTimeoutRef.current);
+      videoTimeoutRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearVideoTimers, [clearVideoTimers]);
+
+  // Keep reduced motion / mobile in an accessible non-pinned open state
   useEffect(() => {
     if (isReducedMotion) {
       setStep((prev) => (prev === 0 ? 1 : prev));
+      setSheetsVisible(true);
+      setVideoPlaying(false);
+      setChromeYielding(false);
     }
   }, [isReducedMotion]);
+
+  // Trigger Parfait-style UI-yields-to-subject choreography & 2x chained opening clip when step flips 0 -> >=1
+  useEffect(() => {
+    const prev = prevStepRef.current;
+    prevStepRef.current = step;
+
+    if (step === 0) {
+      clearVideoTimers();
+      setSheetsVisible(false);
+      setVideoPlaying(false);
+      setChromeYielding(false);
+      if (videoRef.current) {
+        videoRef.current.pause();
+        videoRef.current.currentTime = 0;
+      }
+      return;
+    }
+
+    // Transitioning from closed (0) -> open (1 or 2)
+    if (prev === 0) {
+      const reduced =
+        isReducedMotion ||
+        (typeof window !== "undefined" &&
+          (window.innerWidth < 768 ||
+            window.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
+
+      if (reduced) {
+        setChromeYielding(false);
+        setVideoPlaying(false);
+        setSheetsVisible(true);
+        return;
+      }
+
+      clearVideoTimers();
+      setChromeYielding(true);
+
+      const vid = videoRef.current;
+      if (vid && !videoFailed) {
+        try {
+          vid.currentTime = 0;
+          vid.playbackRate = 2.0;
+          const playPromise = vid.play();
+          setVideoPlaying(true);
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {
+              setVideoPlaying(false);
+            });
+          }
+        } catch {
+          setVideoPlaying(false);
+        }
+      }
+
+      // Reveal sheets emerging vertically out of the top mouth once flap hinges open (~880ms at 2.0x)
+      videoTimerRef.current = window.setTimeout(() => {
+        setChromeYielding(false);
+        setSheetsVisible(true);
+
+        if (sheet1Ref.current) {
+          gsap.fromTo(
+            sheet1Ref.current,
+            { x: -330, y: -155, rotation: -10, scale: 0.54, opacity: 0 },
+            {
+              keyframes: [
+                {
+                  x: -200,
+                  y: -185,
+                  rotation: -6,
+                  scale: 0.72,
+                  opacity: 0.96,
+                  duration: 0.24,
+                  ease: "power2.out",
+                },
+                {
+                  x: 0,
+                  y: 0,
+                  rotation: -0.65,
+                  scale: 1,
+                  opacity: 1,
+                  duration: 0.44,
+                  ease: "power3.out",
+                },
+              ],
+              clearProps: "transform,opacity",
+              onComplete: () => {
+                if (sheet1Ref.current) {
+                  gsap.set(sheet1Ref.current, { clearProps: "all" });
+                }
+              },
+            }
+          );
+        }
+        if (sheet2Ref.current) {
+          gsap.fromTo(
+            sheet2Ref.current,
+            { x: -340, y: -160, rotation: -11, scale: 0.52, opacity: 0 },
+            {
+              keyframes: [
+                {
+                  x: -205,
+                  y: -188,
+                  rotation: -6.5,
+                  scale: 0.7,
+                  opacity: 0.9,
+                  duration: 0.24,
+                  ease: "power2.out",
+                },
+                {
+                  x: 0,
+                  y: 0,
+                  rotation: 1.85,
+                  scale: 1,
+                  opacity: 1,
+                  duration: 0.44,
+                  ease: "power3.out",
+                },
+              ],
+              delay: 0.09,
+              clearProps: "transform,opacity",
+              onComplete: () => {
+                if (sheet2Ref.current) {
+                  gsap.set(sheet2Ref.current, { clearProps: "all" });
+                }
+              },
+            }
+          );
+        }
+        if (dockedAttachmentRef.current) {
+          gsap.fromTo(
+            dockedAttachmentRef.current,
+            { opacity: 0, y: 8 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.35,
+              delay: 0.08,
+              ease: "power2.out",
+              clearProps: "transform,opacity",
+            }
+          );
+        }
+      }, 880);
+
+      // Hold final settled state after 4s video completes at 2.0x (~2.15s max)
+      videoTimeoutRef.current = window.setTimeout(() => {
+        setVideoPlaying(false);
+      }, 2150);
+    } else {
+      setSheetsVisible(true);
+    }
+  }, [step, isReducedMotion, videoFailed, clearVideoTimers]);
 
   const scrollToStepProgress = useCallback(
     (targetStep: DossierStep) => {
       const st = stRef.current;
       if (!st) return;
-      const fraction =
-        targetStep === 0 ? 0 : targetStep === 1 ? 0.3 : 0.78;
+      const fraction = targetStep === 0 ? 0 : targetStep === 1 ? 0.3 : 0.78;
       const targetY = Math.round(st.start + (st.end - st.start) * fraction);
       programmaticScrollRef.current = true;
       scrollTo(targetY, {
@@ -85,6 +276,7 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
   const handleOpenDossier = useCallback(() => {
     setStep(1);
     if (isReducedMotion || (typeof window !== "undefined" && window.innerWidth < 768)) {
+      setSheetsVisible(true);
       const sheet1 = document.getElementById("dossier-sheet-1");
       sheet1?.scrollIntoView({ behavior: "auto", block: "nearest" });
       return;
@@ -94,6 +286,7 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
 
   const handleNextSheet = useCallback(() => {
     setStep(2);
+    setSheetsVisible(true);
     if (!isReducedMotion && typeof window !== "undefined" && window.innerWidth >= 768) {
       scrollToStepProgress(2);
     }
@@ -101,8 +294,16 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
 
   const handlePrevSheet = useCallback(() => {
     setStep(1);
+    setSheetsVisible(true);
     if (!isReducedMotion && typeof window !== "undefined" && window.innerWidth >= 768) {
       scrollToStepProgress(1);
+    }
+  }, [isReducedMotion, scrollToStepProgress]);
+
+  const handleResetClosed = useCallback(() => {
+    setStep(0);
+    if (!isReducedMotion && typeof window !== "undefined" && window.innerWidth >= 768) {
+      scrollToStepProgress(0);
     }
   }, [isReducedMotion, scrollToStepProgress]);
 
@@ -110,7 +311,6 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
     () => {
       const outer = outerRef.current;
       const pin = pinRef.current;
-      const beam = beamRef.current;
       if (!outer || !pin) return;
 
       const mm = gsap.matchMedia();
@@ -118,22 +318,6 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
       mm.add(
         "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
         () => {
-          if (beam) {
-            gsap.fromTo(
-              beam,
-              { xPercent: -3, yPercent: -2, opacity: 0.45 },
-              {
-                xPercent: 4,
-                yPercent: 2,
-                opacity: 0.72,
-                duration: 10,
-                ease: "sine.inOut",
-                repeat: -1,
-                yoyo: true,
-              }
-            );
-          }
-
           const st = ScrollTrigger.create({
             trigger: outer,
             start: "top top",
@@ -166,6 +350,7 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
       mm.add("(max-width: 767px), (prefers-reduced-motion: reduce)", () => {
         stRef.current = null;
         setStep((prev) => (prev === 0 ? 1 : prev));
+        setSheetsVisible(true);
       });
     },
     { scope: outerRef }
@@ -173,49 +358,6 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
 
   const isOpen = step >= 1;
   const activeSheet = step === 2 ? 2 : 1;
-  const prevOpenRef = useRef(isOpen);
-
-  // Smooth physical opening entrance when folder transitions 0 -> 1
-  useEffect(() => {
-    const wasOpen = prevOpenRef.current;
-    prevOpenRef.current = isOpen;
-
-    const folderEl = dockedFolderRef.current;
-    const sheetsEl = sheetStackRef.current;
-    if (!folderEl || !sheetsEl) return;
-
-    if (!isOpen) {
-      gsap.killTweensOf([folderEl, sheetsEl]);
-      return;
-    }
-
-    if (!wasOpen && !isReducedMotion) {
-      gsap.killTweensOf([folderEl, sheetsEl]);
-      gsap.fromTo(
-        folderEl,
-        { x: 80, opacity: 0.7 },
-        {
-          x: 0,
-          opacity: 1,
-          duration: 0.52,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        }
-      );
-      gsap.fromTo(
-        sheetsEl,
-        { x: -44, opacity: 0.4 },
-        {
-          x: 0,
-          opacity: 1,
-          duration: 0.56,
-          delay: 0.04,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        }
-      );
-    }
-  }, [isOpen, isReducedMotion]);
 
   return (
     <section
@@ -228,286 +370,463 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
         ref={pinRef}
         className="relative w-full min-h-[100dvh] pt-14 flex flex-col justify-center overflow-x-clip bg-paper"
       >
-        {/* Warm Daylight Archive Desk Backdrop */}
+        {/* Seamless 16:9 Studio Tabletop Camera Frame (Edge-Matched #EFEBE1) */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 z-0 pointer-events-none overflow-hidden"
+          className="absolute inset-0 z-0 overflow-hidden pointer-events-none flex items-center justify-center bg-[#EFEBE1]"
         >
-          {!deskImgFailed && (
-            <img
-              src={ARCHIVE_ASSETS.deskSurface}
-              alt=""
-              fetchPriority="high"
-              loading="eager"
-              decoding="sync"
-              onError={() => setDeskImgFailed(true)}
-              className="w-full h-full object-cover object-center opacity-75"
-            />
-          )}
-          <div
-            ref={beamRef}
-            className="hidden md:block absolute -inset-[10%] pointer-events-none will-change-transform"
-            style={{
-              background:
-                "linear-gradient(124deg, rgba(255,252,244,0.46) 0%, rgba(255,252,244,0.10) 36%, rgba(33,32,30,0.05) 56%, rgba(239,235,225,0) 80%)",
-            }}
-          />
+          {/* Fixed-aspect wrapper locks overlaid portrait pins to exact photographic kraft envelope pixels */}
+          <div className="relative min-w-full min-h-full aspect-video shrink-0">
+            {/* Base Closed Studio Frame */}
+            {!closedImgFailed ? (
+              <img
+                src={ARCHIVE_ASSETS.dossierClosedStage}
+                alt=""
+                fetchPriority="high"
+                loading="eager"
+                decoding="sync"
+                onError={() => setClosedImgFailed(true)}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+                  isOpen && !videoPlaying ? "opacity-0" : "opacity-100"
+                }`}
+              />
+            ) : (
+              <img
+                src={ARCHIVE_ASSETS.deskSurface}
+                alt=""
+                className="absolute inset-0 w-full h-full object-cover opacity-85"
+              />
+            )}
+
+            {/* Settled Open Studio Frame (Left Kraft Envelope Opened + Clear Desk Right) */}
+            {!openImgFailed && (
+              <img
+                src={ARCHIVE_ASSETS.dossierOpenStage}
+                alt=""
+                loading="eager"
+                decoding="async"
+                onError={() => setOpenImgFailed(true)}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+                  isOpen ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            )}
+
+            {/* Chained 4s Opening Motion Clip (2.0x speed, zero 404 fallback on error) */}
+            {!isReducedMotion && !videoFailed && (
+              <video
+                ref={videoRef}
+                src={ARCHIVE_ASSETS.dossierOpenVideo}
+                muted
+                playsInline
+                preload="auto"
+                onEnded={() => setVideoPlaying(false)}
+                onError={() => {
+                  setVideoFailed(true);
+                  setVideoPlaying(false);
+                }}
+                className={`hidden md:block absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+                  videoPlaying ? "opacity-100 z-[2]" : "opacity-0 z-[1]"
+                }`}
+              />
+            )}
+
+            {/* Behind-Dossier Display Typography (Parfait-style silhouette z-depth in Closed state) */}
+            <div
+              className={`hidden md:flex absolute inset-x-[6%] top-[34%] items-center justify-between transition-opacity duration-300 select-none ${
+                !isOpen && !chromeYielding ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              <span className="text-[clamp(3rem,6.5vw,5.75rem)] font-bold leading-none tracking-[-0.055em] text-[#21201E]/14">
+                YUAN YE
+              </span>
+              <span className="text-[clamp(3.25rem,7vw,6.25rem)] font-bold leading-none tracking-[-0.06em] text-[#21201E]/14 tabular-nums">
+                26
+              </span>
+            </div>
+
+            {/* Physically Attached Vertical-Gaussian-Blur B&W Portrait on Centered Closed Envelope */}
+            <div
+              className={`absolute left-[48.5%] top-[59%] -translate-x-1/2 -translate-y-1/2 -rotate-[10deg] w-[108px] sm:w-[126px] md:w-[138px] transition-opacity duration-300 ${
+                !isOpen && !chromeYielding ? "opacity-100 z-[5]" : "opacity-0 z-[1]"
+              }`}
+            >
+              {/* Washi masking tape strip holding portrait print to kraft paper */}
+              <div
+                aria-hidden="true"
+                className="mx-auto -mb-2 w-14 h-4 bg-[#EFEBE1]/80 border border-[#C3BEB2]/75 -rotate-2 relative z-10"
+              />
+              {/* Silver metal corner paperclip indicator */}
+              <div
+                aria-hidden="true"
+                className="absolute -top-1 right-2.5 w-2.5 h-6 border-[1.5px] border-[#57544D]/70 z-20"
+              />
+              <div
+                className="bg-[#F8F5EE] p-1.5 border border-[#C3BEB2]"
+                style={{
+                  boxShadow:
+                    "0 8px 18px -6px rgba(20, 19, 17, 0.28), 0 1px 3px rgba(20, 19, 17, 0.16)",
+                }}
+              >
+                {!portraitFailed ? (
+                  <img
+                    src={ARCHIVE_ASSETS.dossierPortrait}
+                    alt="袁烨纵向高斯模糊黑白档案肖像"
+                    fetchPriority="high"
+                    loading="eager"
+                    decoding="sync"
+                    onError={() => setPortraitFailed(true)}
+                    className="w-full aspect-[4/5] object-cover grayscale contrast-105 block"
+                  />
+                ) : (
+                  <div className="w-full aspect-[4/5] bg-stage-dark text-paper flex flex-col items-center justify-center p-2 text-center">
+                    <span className="text-[18px] font-bold tabular-nums">
+                      YY / 26
+                    </span>
+                  </div>
+                )}
+              </div>
+              {/* Subtle debossed vermilion archival mark below photo */}
+              <div className="mt-2 inline-block border border-[#A6342B]/80 bg-[#EFEBE1]/55 px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider text-[#A6342B] rotate-[2deg] tabular-nums">
+                YY-2026 · HCD
+              </div>
+            </div>
+
+            {/* Physically Repositioned Portrait on Left Docked Opened Kraft Envelope */}
+            <div
+              ref={dockedAttachmentRef}
+              className={`hidden lg:block absolute left-[31.8%] top-[66%] -translate-x-1/2 -translate-y-1/2 -rotate-[12deg] w-[98px] xl:w-[108px] transition-opacity duration-300 ${
+                isOpen && sheetsVisible
+                  ? "opacity-100 z-[5]"
+                  : "opacity-0 z-[1]"
+              }`}
+            >
+              <div
+                aria-hidden="true"
+                className="mx-auto -mb-2 w-12 h-3.5 bg-[#EFEBE1]/80 border border-[#C3BEB2]/75 -rotate-2 relative z-10"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -top-0.5 right-2 w-2 h-5 border-[1.5px] border-[#57544D]/70 z-20"
+              />
+              <div
+                className="bg-[#F8F5EE] p-1 border border-[#C3BEB2]"
+                style={{
+                  boxShadow: "0 6px 14px -4px rgba(20, 19, 17, 0.28)",
+                }}
+              >
+                {!portraitFailed && (
+                  <img
+                    src={ARCHIVE_ASSETS.dossierPortrait}
+                    alt="袁烨纵向高斯模糊黑白档案肖像"
+                    loading="eager"
+                    decoding="async"
+                    className="w-full aspect-[4/5] object-cover grayscale contrast-105 block"
+                  />
+                )}
+              </div>
+              <div className="mt-1.5 inline-block border border-[#A6342B]/80 bg-[#EFEBE1]/65 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#A6342B] rotate-[1.5deg] tabular-nums">
+                YY-2026
+              </div>
+            </div>
+          </div>
+
+          {/* Subtle Radial Edge Vignette for Text Contrast on Desk Margins */}
           <div
             className="absolute inset-0"
             style={{
-              background:
-                "radial-gradient(circle at 50% 44%, rgba(239,235,225,0.42) 0%, rgba(239,235,225,0.82) 70%, rgba(230,225,213,0.95) 100%)",
+              background: isOpen
+                ? "linear-gradient(90deg, rgba(239,235,225,0.06) 0%, rgba(239,235,225,0.08) 28%, rgba(239,235,225,0.34) 48%, rgba(239,235,225,0.52) 100%)"
+                : "radial-gradient(circle at 50% 48%, rgba(239,235,225,0) 28%, rgba(239,235,225,0.28) 78%, rgba(230,225,213,0.55) 100%)",
             }}
           />
-          {/* Subtle architectural desk registration hairline grid */}
-          <div className="max-w-[1280px] h-full mx-auto px-4 sm:px-6 lg:px-10 border-x border-rule-soft/60" />
         </div>
 
-        {/* Main Interactive Stage */}
-        <div className="relative z-10 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-3 sm:py-5 lg:py-4 xl:py-7">
-          {/* Desktop Closed Center Dossier View (step === 0 on >=768px & !reducedMotion) */}
+        {/* Interactive Overlay Stage */}
+        <div className="relative z-10 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-4 sm:py-6 flex-1 flex flex-col justify-center">
+          {/* Parfait-Style Left Step Tick Track + Right 1px Hairline Callouts (Closed Desktop State) */}
           {!isOpen && (
-            <div className="mx-auto max-w-[560px] flex flex-col items-center">
-              {/* Tactile Manila Folder Cover */}
-              <div className="relative w-full bg-manila border border-ink-title p-5 sm:p-7 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
-                {/* Manila Top Folder Tab */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -top-6 right-8 h-6 px-4 bg-manila border-t border-x border-ink-title flex items-center text-[13px] font-bold text-ink-title tabular-nums"
-                >
-                  FILE · YY-2026
-                </div>
+            <div
+              className={`relative w-full min-h-[calc(100dvh-104px)] flex flex-col justify-between transition-opacity duration-300 ${
+                chromeYielding ? "opacity-0 pointer-events-none" : "opacity-100"
+              }`}
+            >
+              {/* Top Minimal Editorial Line */}
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-title/15 pb-2.5 text-[13px] font-bold tabular-nums text-ink-title">
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-2 h-2 bg-accent inline-block" aria-hidden="true" />
+                  <span>ARCHIVAL DOSSIER · 00</span>
+                </span>
+                <span className="font-mono text-ink-sub">
+                  {PROFILE.name} · {PROFILE.education} · {PROFILE.year}
+                </span>
+              </div>
 
-                {/* Inner folder registration rules */}
-                <div className="border border-manila-edge bg-manila p-4 sm:p-5">
-                  <div className="flex items-start justify-between gap-4 border-b border-ink-title/25 pb-3">
-                    <div>
-                      <div className="text-[13px] font-bold text-ink-sub tracking-wide tabular-nums">
-                        ARCHIVAL DOSSIER · 00
-                      </div>
-                      <h2 className="mt-1 text-[22px] sm:text-[26px] font-bold leading-tight text-ink-title">
-                        袁烨 · 交互设计档案
-                      </h2>
-                    </div>
-
-                    {/* Vermilion Archive Seal Stamp */}
-                    <div className="shrink-0 border-2 border-accent px-2.5 py-1 bg-plate text-accent text-[13px] font-bold tracking-wider -rotate-2 tabular-nums">
-                      YY-2026 · HCD
-                    </div>
-                  </div>
-
-                  {/* Portrait + Cotton Twine Clasp Row */}
-                  <div className="mt-5 grid grid-cols-12 gap-4 sm:gap-5 items-center">
-                    <div className="col-span-5 sm:col-span-4">
-                      <div className="border-2 border-ink-title bg-plate p-1.5">
-                        {!portraitFailed ? (
-                          <img
-                            src={ARCHIVE_ASSETS.dossierPortrait}
-                            alt="袁烨黑白马赛克肖像档案照"
-                            fetchPriority="high"
-                            loading="eager"
-                            decoding="sync"
-                            onError={() => setPortraitFailed(true)}
-                            className="w-full aspect-[4/5] object-cover grayscale contrast-110 block"
-                          />
-                        ) : (
-                          <div className="w-full aspect-[4/5] bg-stage-dark text-paper flex flex-col items-center justify-center p-2 text-center">
-                            <span className="text-[22px] font-bold tracking-tight tabular-nums">
-                              YY / 26
-                            </span>
-                            <span className="mt-1 text-[12px] text-paper/75">
-                              SUTD HCD
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="col-span-7 sm:col-span-8 flex flex-col justify-between gap-3">
-                      <div className="bg-plate border border-rule p-3 sm:p-3.5">
-                        <div className="text-[13px] font-bold text-ink-muted tabular-nums">
-                          {PROFILE.education}
-                        </div>
-                        <div className="mt-1 text-[15px] font-bold text-ink-title">
-                          {PROFILE.role} · {PROFILE.subRole}
-                        </div>
-                        <div className="mt-1.5 text-[13px] text-ink-body tabular-nums">
-                          毕业 {PROFILE.graduation} · 5 项设计案例 + 2 份 PDF
-                        </div>
-                      </div>
-
-                      {/* Tactile Cotton Twine & Clasp Strap */}
-                      <div
-                        aria-hidden="true"
-                        className="relative py-2 flex items-center"
+              {/* Middle Left Step Track + Right 1px Leader-Line Callouts Flanking the Physical Kraft Envelope */}
+              <div className="my-auto grid grid-cols-12 items-center pointer-events-none py-6">
+                {/* Left 3-Step Vertical Indicator */}
+                <div className="hidden md:flex col-span-3 flex-col gap-3 pointer-events-auto">
+                  {STEPS_RAIL.map((s) => {
+                    const active = s.id === step;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => {
+                          if (s.id === 0) handleResetClosed();
+                          else if (s.id === 1) handleOpenDossier();
+                          else handleNextSheet();
+                        }}
+                        className="group flex items-center gap-2.5 text-left cursor-pointer w-fit py-1"
                       >
-                        <div className="w-full h-[2px] bg-plate border-y border-ink-title/30" />
-                        <div className="absolute left-1/2 -translate-x-1/2 w-7 h-7 bg-plate border-2 border-ink-title flex items-center justify-center">
-                          <span className="w-2.5 h-2.5 bg-accent block" />
-                        </div>
+                        <span
+                          className={`w-2 h-2 border transition-colors ${
+                            active
+                              ? "bg-accent border-accent"
+                              : "bg-transparent border-ink-title/40 group-hover:border-ink-title"
+                          }`}
+                        />
+                        <span
+                          className={`font-mono text-[12px] tabular-nums ${
+                            active
+                              ? "font-bold text-ink-title"
+                              : "text-ink-muted group-hover:text-ink-title"
+                          }`}
+                        >
+                          {s.code} · {s.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="col-span-12 md:col-span-6" />
+
+                {/* Right 1px Hairline Leader-Line Callouts */}
+                <div className="hidden lg:flex col-span-3 flex-col gap-7 pl-2">
+                  <div className="flex items-start gap-2.5">
+                    <span className="mt-2 w-7 h-[1px] bg-ink-title/45 shrink-0" />
+                    <div>
+                      <div className="font-mono text-[12px] font-bold text-accent tabular-nums">
+                        • FILE · YY-2026
+                      </div>
+                      <div className="mt-0.5 text-[14px] font-bold text-ink-title">
+                        {PROFILE.name} · {PROFILE.role}
+                      </div>
+                      <div className="text-[13px] text-ink-body">
+                        {PROFILE.subRole}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5">
+                    <span className="mt-2 w-7 h-[1px] bg-ink-title/45 shrink-0" />
+                    <div>
+                      <div className="font-mono text-[12px] font-bold text-ink-muted tabular-nums">
+                        • SCOPE &amp; ARCHIVE
+                      </div>
+                      <div className="mt-0.5 text-[14px] font-bold text-ink-title tabular-nums">
+                        5 项设计案例 + 2 份 PDF 归档
+                      </div>
+                      <div className="text-[13px] text-ink-body">
+                        {PROFILE.cities}
                       </div>
                     </div>
                   </div>
                 </div>
+              </div>
 
-                {/* Primary Open Trigger */}
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[13px] font-bold text-ink-title tabular-nums">
-                    下滑或点击展开卷宗
-                  </span>
-                  <button
-                    type="button"
-                    data-open-dossier="true"
-                    onClick={handleOpenDossier}
-                    className="swiss-btn-primary"
-                  >
-                    <FolderOpen size={17} weight="bold" aria-hidden="true" />
-                    <span>下滑展开档案</span>
-                  </button>
+              {/* Bottom Minimal Action Footer Over Desk */}
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink-title/15 pt-3">
+                <div className="text-[13px] font-bold text-ink-sub tabular-nums">
+                  实拍牛皮纸档案 · 滚轮下滑或点击解绳展开
                 </div>
+                <button
+                  type="button"
+                  data-open-dossier="true"
+                  onClick={handleOpenDossier}
+                  className="swiss-btn-primary"
+                >
+                  <FolderOpen size={17} weight="bold" aria-hidden="true" />
+                  <span>解绳展开档案</span>
+                </button>
               </div>
             </div>
           )}
 
-          {/* Open / Accessible Workspace: Left Docked Folder (~28%) + Right Staggered Sheets (~68%) */}
+          {/* Open / Accessible State: Left Open Envelope Window (4 cols) + Right Cotton Sheets (8 cols) */}
           <div
             className={
               isOpen
-                ? "grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start"
+                ? "grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-end"
                 : "sr-only"
             }
             aria-hidden={!isOpen}
           >
-            {/* Left Docked Half-Open Manila Dossier */}
-            <aside ref={dockedFolderRef} className="lg:col-span-4 xl:col-span-3">
-              <div className="bg-manila border border-ink-title p-3.5 sm:p-4 relative">
-                {/* Half-open peek edge strip on right */}
-                <div
-                  aria-hidden="true"
-                  className="hidden lg:block absolute top-2 -right-2 bottom-2 w-2 bg-plate border-y border-r border-rule"
-                />
-
-                <div className="flex items-start justify-between gap-2 border-b border-ink-title/25 pb-2.5">
-                  <div className="min-w-0">
-                    <div className="text-[12px] font-bold text-ink-sub tabular-nums whitespace-nowrap">
-                      ARCHIVAL DOSSIER · 00
+            {/* Left Column: Preserves clear open-kraft + taped portrait above, slim desk utility strip at very bottom */}
+            <aside className="lg:col-span-4 flex flex-col justify-between lg:min-h-[560px] xl:min-h-[600px]">
+              {/* Mobile/Reduced Motion compact dossier header (portrait sits neatly inline below 768px) */}
+              <div className="lg:hidden paper-sheet p-3.5 flex items-center gap-3.5">
+                <div className="w-16 shrink-0 border border-ink-title bg-[#F8F5EE] p-1">
+                  {!portraitFailed ? (
+                    <img
+                      src={ARCHIVE_ASSETS.dossierPortrait}
+                      alt="袁烨纵向高斯模糊黑白档案肖像"
+                      loading="eager"
+                      decoding="async"
+                      className="w-full aspect-[4/5] object-cover grayscale block"
+                    />
+                  ) : (
+                    <div className="w-full aspect-[4/5] bg-stage-dark text-paper flex items-center justify-center text-[12px] font-bold">
+                      YY/26
                     </div>
-                    <div className="text-[15px] xl:text-[16px] font-bold text-ink-title whitespace-nowrap">
-                      袁烨 · 交互设计档案
-                    </div>
-                  </div>
-                  <div className="border border-accent bg-plate px-2 py-0.5 text-[12px] font-bold text-accent shrink-0 tabular-nums whitespace-nowrap">
-                    YY-2026 · HCD
-                  </div>
+                  )}
                 </div>
-
-                {/* Portrait + Twine Clasp stays visible when docked */}
-                <div className="mt-3 flex lg:flex-col gap-3 items-center lg:items-stretch">
-                  <div className="w-24 sm:w-28 lg:w-full max-w-[164px] xl:max-w-[190px] lg:mx-auto border-2 border-ink-title bg-plate p-1 shrink-0">
-                    {!portraitFailed ? (
-                      <img
-                        src={ARCHIVE_ASSETS.dossierPortrait}
-                        alt="袁烨黑白马赛克肖像档案照"
-                        loading="eager"
-                        decoding="async"
-                        onError={() => setPortraitFailed(true)}
-                        className="w-full aspect-[4/5] object-cover grayscale contrast-110 block"
-                      />
-                    ) : (
-                      <div className="w-full aspect-[4/5] bg-stage-dark text-paper flex flex-col items-center justify-center p-2 text-center">
-                        <span className="text-[18px] font-bold tabular-nums">
-                          YY / 26
-                        </span>
-                      </div>
-                    )}
+                <div className="flex-1 min-w-0">
+                  <div className="font-mono text-[12px] font-bold text-accent tabular-nums">
+                    ARCHIVAL DOSSIER · 00
                   </div>
-
-                  <div className="flex-1 flex flex-col justify-between gap-2.5">
-                    <div className="bg-plate border border-rule p-2.5 text-[13px]">
-                      <div className="font-bold text-ink-title">
-                        档案页码切换
-                      </div>
-                      <div className="mt-2 grid grid-cols-2 gap-1.5">
-                        <button
-                          type="button"
-                          onClick={handlePrevSheet}
-                          aria-pressed={activeSheet === 1}
-                          className={`min-h-[44px] lg:min-h-[36px] px-2 text-[13px] font-bold border transition-colors cursor-pointer tabular-nums ${
-                            activeSheet === 1
-                              ? "bg-ink-title text-paper border-ink-title"
-                              : "bg-paper text-ink-title border-rule hover:border-ink-title"
-                          }`}
-                        >
-                          01 卷首
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleNextSheet}
-                          aria-pressed={activeSheet === 2}
-                          className={`min-h-[44px] lg:min-h-[36px] px-2 text-[13px] font-bold border transition-colors cursor-pointer tabular-nums ${
-                            activeSheet === 2
-                              ? "bg-ink-title text-paper border-ink-title"
-                              : "bg-paper text-ink-title border-rule hover:border-ink-title"
-                          }`}
-                        >
-                          02 实证
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Accessible trigger kept for mobile/reduced-motion direct jump */}
-                    <div className="flex flex-wrap gap-2 lg:hidden">
-                      <button
-                        type="button"
-                        data-open-dossier="true"
-                        onClick={handleOpenDossier}
-                        className="min-h-[44px] px-3 border border-ink-title bg-plate text-[13px] font-bold text-ink-title cursor-pointer"
-                      >
-                        聚焦档案正文
-                      </button>
-                    </div>
-
+                  <div className="text-[15px] font-bold text-ink-title truncate">
+                    {PROFILE.name} · 交互设计档案
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
-                      onClick={onEnterHall}
-                      className="hidden lg:inline-flex min-h-[40px] px-3 items-center justify-between border border-ink-title/40 bg-paper/75 text-[13px] font-bold text-ink-title hover:border-accent hover:text-accent transition-colors cursor-pointer"
+                      data-open-dossier="true"
+                      onClick={handlePrevSheet}
+                      aria-pressed={activeSheet === 1}
+                      className={`min-h-[44px] px-2 text-[13px] font-bold border transition-colors cursor-pointer tabular-nums ${
+                        activeSheet === 1
+                          ? "bg-ink-title text-paper border-ink-title"
+                          : "bg-paper text-ink-title border-rule"
+                      }`}
                     >
-                      <span>直达三柱展厅</span>
-                      <ArrowDown size={14} weight="bold" aria-hidden="true" />
+                      01 卷首
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextSheet}
+                      aria-pressed={activeSheet === 2}
+                      className={`min-h-[44px] px-2 text-[13px] font-bold border transition-colors cursor-pointer tabular-nums ${
+                        activeSheet === 2
+                          ? "bg-ink-title text-paper border-ink-title"
+                          : "bg-paper text-ink-title border-rule"
+                      }`}
+                    >
+                      02 实证
                     </button>
                   </div>
                 </div>
               </div>
+
+              {/* Desktop Spacer preserving unobstructed view of opened kraft envelope + taped portrait */}
+              <div className="hidden lg:block flex-1" aria-hidden="true" />
+
+              {/* Desktop Slim Lower-Left Index Strip (never overlaps portrait or flap) */}
+              <div className="hidden lg:flex items-center justify-between gap-2 bg-paper/92 backdrop-blur-sm border border-rule px-2.5 py-2">
+                <div className="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={handlePrevSheet}
+                    aria-pressed={activeSheet === 1}
+                    className={`min-h-[34px] px-2.5 text-[12px] font-bold border transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
+                      activeSheet === 1
+                        ? "bg-ink-title text-paper border-ink-title"
+                        : "bg-paper text-ink-title border-rule hover:border-ink-title"
+                    }`}
+                  >
+                    01 卷首
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextSheet}
+                    aria-pressed={activeSheet === 2}
+                    className={`min-h-[34px] px-2.5 text-[12px] font-bold border transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
+                      activeSheet === 2
+                        ? "bg-ink-title text-paper border-ink-title"
+                        : "bg-paper text-ink-title border-rule hover:border-ink-title"
+                    }`}
+                  >
+                    02 实证
+                  </button>
+                </div>
+
+                <div className="inline-flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleResetClosed}
+                    className="text-[12px] font-bold text-ink-muted hover:text-accent cursor-pointer whitespace-nowrap"
+                  >
+                    收起
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onEnterHall}
+                    aria-label="直达三柱展厅"
+                    className="min-h-[34px] px-2.5 inline-flex items-center gap-1 border border-ink-title bg-plate text-[12px] font-bold text-ink-title hover:border-accent hover:text-accent transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <span>展厅</span>
+                    <ArrowDown size={13} weight="bold" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
             </aside>
 
-            {/* Right Staggered Archival Sheets Stack (Physical 1 <-> 2 Shuffle) */}
-            <div ref={sheetStackRef} className="lg:col-span-8 xl:col-span-9 relative">
-              <div className="grid grid-cols-1 items-stretch">
+            {/* Right Column: Real Photographic Cotton-Stock Archival Sheets (1 <-> 2 Shuffle) */}
+            <div
+              ref={sheetStackRef}
+              className={`lg:col-span-8 relative transition-opacity duration-200 ${
+                sheetsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+              }`}
+            >
+              <div className="grid grid-cols-1 items-stretch lg:min-h-[520px] xl:min-h-[550px]">
                 {/* SHEET 1: Hero Identity & Headline */}
                 <article
+                  ref={sheet1Ref}
                   id="dossier-sheet-1"
-                  aria-hidden={activeSheet !== 1}
-                  className={`col-start-1 row-start-1 h-full flex flex-col justify-between paper-sheet p-5 sm:p-7 xl:p-8 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                  aria-hidden={!sheetsVisible || activeSheet !== 1}
+                  className={`col-start-1 row-start-1 h-full flex flex-col justify-between transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                    sheet1ImgFailed
+                      ? "paper-sheet p-5 sm:p-7 xl:p-8"
+                      : "real-paper-sheet px-6 py-6 sm:px-9 sm:py-8 xl:px-12 xl:py-9"
+                  } ${
                     activeSheet === 1
-                      ? "z-20 translate-x-0 translate-y-0 opacity-100"
-                      : "z-10 -translate-x-2 sm:-translate-x-4 lg:-translate-x-7 translate-y-2.5 opacity-85 pointer-events-none"
+                      ? "z-20 md:rotate-[-0.65deg] translate-x-0 translate-y-0 opacity-100"
+                      : "z-10 md:rotate-[-2.1deg] -translate-x-1 sm:-translate-x-5 translate-y-2.5 opacity-100 pointer-events-none"
                   }`}
                 >
-                  <div>
+                  {!sheet1ImgFailed && (
+                    <img
+                      src={ARCHIVE_ASSETS.paperSheet01}
+                      alt=""
+                      aria-hidden="true"
+                      loading="eager"
+                      decoding="async"
+                      onError={() => setSheet1ImgFailed(true)}
+                      className={`hidden md:block real-paper-surface ${
+                        activeSheet === 1 ? "" : "real-paper-surface-back"
+                      }`}
+                    />
+                  )}
+                  <div
+                    className={`relative z-10 real-paper-ink transition-opacity duration-200 ${
+                      activeSheet === 1 ? "opacity-100" : "opacity-0"
+                    }`}
+                  >
                     <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-title/25 pb-2.5">
-                      <span className="text-[13px] font-bold tracking-wide text-ink-title tabular-nums">
+                      <span className="font-mono text-[13px] font-bold tracking-wide text-ink-title tabular-nums">
                         {PROFILE.year} · SUTD HCD
                       </span>
-                      <span className="text-[13px] font-bold text-accent tabular-nums">
+                      <span className="font-mono text-[13px] font-bold text-accent tabular-nums">
                         SHEET 01 / 02 · 档案卷首
                       </span>
                     </div>
 
                     <div className="mt-3 flex items-baseline justify-between gap-4 border-b border-rule pb-3">
-                      <div className="text-[clamp(2.25rem,5.5vw,4.5rem)] font-bold leading-[0.88] tracking-[-0.05em] text-ink-title">
+                      <div className="text-[clamp(2.2rem,5.2vw,4.35rem)] font-bold leading-[0.88] tracking-[-0.05em] text-ink-title">
                         YUAN YE
                       </div>
-                      <div className="text-[clamp(2.25rem,5.5vw,4.5rem)] font-bold leading-[0.88] tracking-[-0.05em] text-ink-title/85 tabular-nums">
+                      <div className="text-[clamp(2.2rem,5.2vw,4.35rem)] font-bold leading-[0.88] tracking-[-0.05em] text-ink-title/85 tabular-nums">
                         26
                       </div>
                     </div>
@@ -528,12 +847,16 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
                     </div>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-rule-soft flex flex-wrap items-center justify-between gap-3">
+                  <div
+                    className={`relative z-10 real-paper-actions mt-5 pt-4 border-t border-rule-soft flex flex-wrap items-center justify-between gap-3 transition-opacity duration-200 ${
+                      activeSheet === 1 ? "opacity-100" : "opacity-0"
+                    }`}
+                  >
                     <div className="flex flex-wrap items-center gap-3">
                       <a
                         href={portfolioPdf.href}
                         download={portfolioPdf.filename}
-                        tabIndex={activeSheet === 1 ? 0 : -1}
+                        tabIndex={sheetsVisible && activeSheet === 1 ? 0 : -1}
                         className="swiss-btn-secondary"
                       >
                         <DownloadSimple size={16} weight="bold" aria-hidden="true" />
@@ -545,7 +868,7 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
                     <button
                       type="button"
                       data-dossier-next-sheet="true"
-                      tabIndex={activeSheet === 1 ? 0 : -1}
+                      tabIndex={sheetsVisible && activeSheet === 1 ? 0 : -1}
                       onClick={handleNextSheet}
                       className="swiss-btn-primary"
                     >
@@ -557,34 +880,60 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
 
                 {/* SHEET 2: Thesis, Bio, 3 Proof Metrics, 4 Capabilities */}
                 <article
+                  ref={sheet2Ref}
                   id="dossier-sheet-2"
-                  aria-hidden={activeSheet !== 2}
-                  className={`col-start-1 row-start-1 h-full flex flex-col justify-between paper-sheet p-4 sm:p-5 xl:p-7 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                  aria-hidden={!sheetsVisible || activeSheet !== 2}
+                  className={`col-start-1 row-start-1 h-full flex flex-col justify-between transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                    sheet2ImgFailed
+                      ? "paper-sheet p-5 sm:p-6 xl:p-7"
+                      : "real-paper-sheet px-6 py-6 sm:px-9 sm:py-8 xl:px-12 xl:py-9"
+                  } ${
                     activeSheet === 2
-                      ? "z-20 translate-x-0 translate-y-0 opacity-100"
-                      : "z-10 translate-x-1.5 sm:translate-x-3 lg:translate-x-5 translate-y-2.5 opacity-90 pointer-events-none"
+                      ? "z-20 md:rotate-[0.55deg] translate-x-0 translate-y-0 opacity-100"
+                      : "z-10 md:rotate-[1.85deg] translate-x-1 sm:translate-x-5 translate-y-2.5 opacity-100 pointer-events-none"
                   }`}
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-title/25 pb-2">
+                  {!sheet2ImgFailed && (
+                    <img
+                      src={ARCHIVE_ASSETS.paperSheet02}
+                      alt=""
+                      aria-hidden="true"
+                      loading="eager"
+                      decoding="async"
+                      onError={() => setSheet2ImgFailed(true)}
+                      className={`hidden md:block real-paper-surface brightness-[0.985] ${
+                        activeSheet === 2 ? "" : "real-paper-surface-back"
+                      }`}
+                    />
+                  )}
+                  <div
+                    className={`relative z-10 real-paper-ink flex flex-col justify-between flex-1 transition-opacity duration-200 ${
+                      activeSheet === 2 ? "opacity-100" : "opacity-0"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-title/25 pb-2">
                     <span className="text-[13px] font-bold text-ink-muted tabular-nums">
                       方法论主张 · 实证刻度 · 四项能力柱
                     </span>
-                    <span className="text-[13px] font-bold text-accent tabular-nums">
+                    <span className="font-mono text-[13px] font-bold text-accent tabular-nums">
                       SHEET 02 / 02 · 实证摘要
                     </span>
                   </div>
 
-                  <div className="mt-2.5 xl:mt-3 grid grid-cols-1 xl:grid-cols-12 gap-2.5 xl:gap-5 items-baseline">
-                    <h2 className="xl:col-span-6 text-[20px] sm:text-[23px] font-bold leading-[1.24] tracking-[-0.015em] text-ink-title">
+                  <div className="mt-3 grid grid-cols-1 xl:grid-cols-12 gap-3 xl:gap-5 items-baseline">
+                    <h2
+                      className="xl:col-span-6 text-[20px] sm:text-[22px] font-bold leading-[1.28] tracking-[-0.015em] text-ink-title"
+                      style={{ textWrap: "balance" }}
+                    >
                       {PROFILE.thesis}
                     </h2>
-                    <p className="xl:col-span-6 text-[13.5px] sm:text-[14px] leading-[1.52] text-ink-body">
+                    <p className="xl:col-span-6 text-[13.5px] sm:text-[14px] leading-[1.55] text-ink-body">
                       {PROFILE.bio}
                     </p>
                   </div>
 
                   {/* 3 Proof Metrics */}
-                  <div className="mt-3 xl:mt-4 grid grid-cols-1 md:grid-cols-3 gap-3 border-t border-rule pt-2.5 xl:pt-3">
+                  <div className="mt-3.5 grid grid-cols-1 md:grid-cols-3 gap-3.5 border-t border-rule pt-3">
                     {PROOF_METRICS.map((m, idx) => (
                       <div
                         key={m.value}
@@ -605,7 +954,7 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
                         <div className="mt-1 text-[13px] font-bold text-ink-sub">
                           {m.label}
                         </div>
-                        <p className="mt-0.5 text-[12.5px] xl:text-[13px] leading-[1.4] text-ink-body">
+                        <p className="mt-0.5 text-[13px] leading-[1.42] text-ink-body">
                           {m.detail}
                         </p>
                       </div>
@@ -613,7 +962,7 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
                   </div>
 
                   {/* 4 Capabilities */}
-                  <div className="mt-3 xl:mt-4 pt-2.5 xl:pt-3 border-t border-rule grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                  <div className="mt-3.5 pt-3 border-t border-rule grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                     {CAPABILITIES.map((cap) => (
                       <div
                         key={cap.code}
@@ -640,19 +989,24 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
                         <h3 className="mt-1 text-[14px] font-bold text-ink-title leading-snug">
                           {cap.title}
                         </h3>
-                        <p className="mt-0.5 text-[12.5px] leading-[1.4] text-ink-body">
+                        <p className="mt-0.5 text-[12.5px] leading-[1.42] text-ink-body">
                           {cap.desc}
                         </p>
                       </div>
                     ))}
+                    </div>
                   </div>
 
                   {/* Bottom Navigation: Prev Sheet & Enter Hall */}
-                  <div className="mt-3 xl:mt-4 pt-2.5 xl:pt-3 border-t border-rule-soft flex flex-wrap items-center justify-between gap-3">
+                  <div
+                    className={`relative z-10 real-paper-actions mt-3.5 pt-3 border-t border-rule-soft flex flex-wrap items-center justify-between gap-3 transition-opacity duration-200 ${
+                      activeSheet === 2 ? "opacity-100" : "opacity-0"
+                    }`}
+                  >
                     <button
                       type="button"
                       data-dossier-prev-sheet="true"
-                      tabIndex={activeSheet === 2 ? 0 : -1}
+                      tabIndex={sheetsVisible && activeSheet === 2 ? 0 : -1}
                       onClick={handlePrevSheet}
                       className="swiss-btn-secondary"
                     >
@@ -663,7 +1017,7 @@ export function DossierOpeningStage({ onEnterHall }: DossierOpeningStageProps) {
                     <button
                       type="button"
                       data-enter-hall="true"
-                      tabIndex={activeSheet === 2 ? 0 : -1}
+                      tabIndex={sheetsVisible && activeSheet === 2 ? 0 : -1}
                       onClick={onEnterHall}
                       className="swiss-btn-primary"
                     >

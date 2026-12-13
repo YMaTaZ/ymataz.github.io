@@ -44,6 +44,11 @@ export function HomePage() {
     const hallEl = document.getElementById("hall");
     if (!hallEl) return;
 
+    window.dispatchEvent(new CustomEvent("yy-home-section", { detail: "hall" }));
+    if (window.location.hash !== "#hall") {
+      window.history.replaceState(null, "", "/#hall");
+    }
+
     if (isReducedMotion) {
       const targetY = Math.max(
         0,
