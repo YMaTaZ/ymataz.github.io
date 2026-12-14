@@ -1,57 +1,59 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Link, Route, Routes } from "react-router";
-import { SmoothScrollProvider } from "./components/spatial/SmoothScrollProvider";
-import { LightboxProvider } from "./components/Lightbox";
-import { InspectorProvider } from "./components/SwissInspector";
-import { Layout } from "./components/Layout";
-import { HomePage } from "./pages/HomePage";
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
+import { ArchCursor } from "@/components/arch/ArchCursor";
+import { ArchNav } from "@/components/arch/ArchNav";
+import { DepthRuler } from "@/components/arch/DepthRuler";
+import { OpeningVeil } from "@/components/arch/OpeningVeil";
+import { RouteTransitionProvider } from "@/components/arch/RouteTransitionCurtain";
+import { SmoothScrollProvider } from "@/components/arch/SmoothScrollProvider";
+import { HomePage } from "@/pages/HomePage";
 
 const KkhCasePage = lazy(() =>
-  import("./pages/KkhCasePage").then((m) => ({ default: m.KkhCasePage }))
+  import("@/pages/KkhCasePage").then((m) => ({ default: m.KkhCasePage }))
 );
 const EoddCasePage = lazy(() =>
-  import("./pages/EoddCasePage").then((m) => ({ default: m.EoddCasePage }))
+  import("@/pages/EoddCasePage").then((m) => ({ default: m.EoddCasePage }))
 );
 const MinimalDesignCasePage = lazy(() =>
-  import("./pages/MinimalDesignCasePage").then((m) => ({
+  import("@/pages/MinimalDesignCasePage").then((m) => ({
     default: m.MinimalDesignCasePage,
   }))
 );
 const DigestCasePage = lazy(() =>
-  import("./pages/DigestCasePage").then((m) => ({ default: m.DigestCasePage }))
+  import("@/pages/DigestCasePage").then((m) => ({ default: m.DigestCasePage }))
 );
 const ChairCasePage = lazy(() =>
-  import("./pages/ChairCasePage").then((m) => ({ default: m.ChairCasePage }))
+  import("@/pages/ChairCasePage").then((m) => ({ default: m.ChairCasePage }))
 );
 const AboutPage = lazy(() =>
-  import("./pages/AboutPage").then((m) => ({ default: m.AboutPage }))
+  import("@/pages/AboutPage").then((m) => ({ default: m.AboutPage }))
 );
+
+const ROUTE_TITLES: Record<string, string> = {
+  "/": "袁烨 · 交互设计作品集 2026",
+  "/work/kkh": "01 KKH PREMs 患者体验看板 · 袁烨作品集 2026",
+  "/work/eodd": "02 EODD 可解释多智能体决策界面 · 袁烨作品集 2026",
+  "/work/minimal-design": "03 minimal-design 设计规则库 · 袁烨作品集 2026",
+  "/work/cyber-newspaper": "04 AI 开源日报 · 袁烨作品集 2026",
+  "/work/pet-bench": "05 人宠共享公共座椅 · 袁烨作品集 2026",
+  "/about": "关于与资料下载 · 袁烨作品集 2026",
+};
+
+function RouteTitleSync() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.title =
+      ROUTE_TITLES[pathname] ?? "袁烨 · 交互设计作品集 2026";
+  }, [pathname]);
+
+  return null;
+}
 
 function RouteFallback() {
   return (
-    <div className="pt-28 pb-24 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 text-[14px] text-ink-muted">
-      正在载入页面内容…
-    </div>
-  );
-}
-
-function NotFoundPage() {
-  return (
-    <div className="pt-28 pb-24 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
-      <div className="border-t-2 border-accent pt-6 max-w-[540px]">
-        <div className="text-[14px] font-bold text-accent tabular-nums">404</div>
-        <h1 className="mt-2 text-[28px] font-bold text-ink-title">
-          未找到该页面路径
-        </h1>
-        <p className="mt-3 text-[15px] text-ink-body">
-          请返回作品总览查看全部 5 项完整案例与 PDF 下载。
-        </p>
-        <div className="mt-6">
-          <Link to="/" className="swiss-btn-primary">
-            返回作品集首页
-          </Link>
-        </div>
-      </div>
+    <div className="min-h-[70vh] pt-28 pb-24 max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 font-mono text-[13px] tracking-[0.12em] uppercase text-[#A89F95]">
+      LOADING ARCHIVE MONOGRAPH…
     </div>
   );
 }
@@ -60,30 +62,39 @@ export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <SmoothScrollProvider>
-        <InspectorProvider>
-          <LightboxProvider>
-            <Layout>
-              <Suspense fallback={<RouteFallback />}>
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/work/kkh" element={<KkhCasePage />} />
-                  <Route path="/work/eodd" element={<EoddCasePage />} />
-                  <Route
-                    path="/work/minimal-design"
-                    element={<MinimalDesignCasePage />}
-                  />
-                  <Route
-                    path="/work/cyber-newspaper"
-                    element={<DigestCasePage />}
-                  />
-                  <Route path="/work/pet-bench" element={<ChairCasePage />} />
-                  <Route path="/about" element={<AboutPage />} />
-                  <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-              </Suspense>
-            </Layout>
-          </LightboxProvider>
-        </InspectorProvider>
+        <RouteTransitionProvider>
+          <RouteTitleSync />
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[90] focus:bg-[#924B2B] focus:text-[#F2EEE8] focus:px-4 focus:py-2 focus:font-semibold focus:text-[14px]"
+          >
+            跳至主内容
+          </a>
+          <OpeningVeil />
+          <ArchCursor />
+          <ArchNav />
+          <DepthRuler />
+          <main id="main-content" className="min-h-dvh">
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/work/kkh" element={<KkhCasePage />} />
+                <Route path="/work/eodd" element={<EoddCasePage />} />
+                <Route
+                  path="/work/minimal-design"
+                  element={<MinimalDesignCasePage />}
+                />
+                <Route
+                  path="/work/cyber-newspaper"
+                  element={<DigestCasePage />}
+                />
+                <Route path="/work/pet-bench" element={<ChairCasePage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </main>
+        </RouteTransitionProvider>
       </SmoothScrollProvider>
     </BrowserRouter>
   );

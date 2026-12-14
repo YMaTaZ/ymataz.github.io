@@ -1,265 +1,283 @@
-import { Link } from "react-router";
 import { ArrowRight, ArrowUpRight, DownloadSimple } from "@phosphor-icons/react";
-import { EmailCopyButton } from "../components/EmailCopyButton";
+import { EmailCopyButton } from "@/components/EmailCopyButton";
+import { useRouteTransition } from "@/components/arch/RouteTransitionCurtain";
+import { MonographBand } from "@/components/monograph/MonographLayout";
 import {
   CAPABILITIES,
   DOWNLOAD_ASSETS,
   EXTERNAL_LINKS,
   PROFILE,
-} from "../data/profile";
-import { PROJECTS } from "../data/projects";
-import { ARCHIVE_ASSETS } from "../data/worlds";
+} from "@/data/profile";
+import { PROJECTS } from "@/data/projects";
+import { cn } from "@/lib/utils";
 
 export function AboutPage() {
-  return (
-    <div className="pt-14">
-      {/* Scene 4: Archival Registry Desk */}
-      <section className="relative overflow-hidden border-b border-rule bg-paper">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none select-none"
-        >
-          <img
-            src={ARCHIVE_ASSETS.inspectDesk}
-            alt=""
-            loading="eager"
-            decoding="async"
-            className="w-full h-full object-cover object-center opacity-22"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(239,235,225,0.88) 0%, rgba(239,235,225,0.93) 48%, #EFEBE1 100%)",
-            }}
-          />
-          <div className="atelier-grid-light-overlay opacity-75" />
-        </div>
+  const { navigateWithCurtain } = useRouteTransition();
 
-        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-10 lg:py-16">
-          {/* Registry Desk Archival Stamp Bar */}
-          <div className="mb-8 pb-3 border-b border-ink-title/30 flex flex-wrap items-center justify-between gap-3 text-[13px] font-bold tabular-nums">
-            <div className="flex items-center gap-2.5 text-ink-title">
+  return (
+    <article className="bg-[#EDE6DC]">
+      {/* Band 1: Warm Sand — Curator's Dossier Thesis & SUTD 2026.08 Credentials */}
+      <MonographBand tone="light" noPadding>
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:pl-14 lg:pr-24 pt-28 pb-14 sm:pb-20">
+          <div className="pb-4 border-b border-[#15120F]/25 flex flex-wrap items-center justify-between gap-3 font-mono text-[12px] tracking-[0.14em] uppercase">
+            <div className="flex items-center gap-2.5 text-[#15120F]">
               <span
-                className="inline-block w-2 h-2 bg-accent shrink-0"
+                className="inline-block w-2 h-2 bg-[#7A3B1E] shrink-0"
                 aria-hidden="true"
               />
-              <span>ARCHIVAL REGISTRY · 档案登记台</span>
-              <span className="text-ink-muted font-mono">
-                WORKBOOK & VERIFICATION
-              </span>
+              <span>CURATOR DOSSIER · 个人定位与能力档案</span>
             </div>
-            <div className="text-ink-muted font-mono">
-              YY-2026 · 能力闭环与边界核验
-            </div>
+            <span className="text-[#3D3630] tabular-nums">
+              {PROFILE.nameEn} · {PROFILE.graduation}
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             <div className="lg:col-span-7">
-              <div className="text-[14px] font-bold text-ink-muted">
-                个人定位与能力闭环
+              <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7A3B1E]">
+                THESIS & POSITIONING
               </div>
-              <h1 className="mt-3 text-[30px] sm:text-[40px] font-bold leading-[1.15] tracking-[-0.025em] text-ink-title">
-                从业务界定到可运行原型，每一步皆可验证。
+              <h1
+                className="mt-3 font-display font-extrabold uppercase tracking-[-0.035em] leading-[0.98] text-[#15120F]"
+                style={{ fontSize: "clamp(34px, 4.6vw, 60px)" }}
+              >
+                BUILT TO VERIFY.
               </h1>
-              <p className="mt-4 text-[16px] leading-[1.68] text-ink-body prose-measure">
+              <p className="mt-4 text-[24px] sm:text-[32px] font-bold leading-[1.25] tracking-[-0.02em] text-[#15120F]">
+                从业务界定到可运行原型，每一步皆可验证。
+              </p>
+              <p className="mt-4 text-[15px] sm:text-[16px] leading-[1.72] text-[#2E2823] max-w-[42em]">
                 {PROFILE.bio} 能在方案早期预判技术约束与异常态，降低研设沟通损耗。
               </p>
             </div>
 
-            <div className="lg:col-span-5 paper-sheet border-t-[2px] border-t-accent p-5 flex flex-col gap-4">
+            {/* Unboxed Hairline Credentials Column */}
+            <div className="lg:col-span-5 border-t-2 border-[#7A3B1E] pt-5 space-y-6">
               <div>
-                <div className="text-[13px] font-bold text-ink-muted">
-                  学历与意向
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7A3B1E]">
+                  CREDENTIALS · 学历与求职意向
                 </div>
-                <div className="mt-1 text-[17px] font-bold text-ink-title">
+                <div className="mt-2 text-[19px] font-bold text-[#15120F]">
                   {PROFILE.education}（{PROFILE.graduation}）
                 </div>
-                <div className="mt-1 text-[14px] text-ink-body">
+                <div className="mt-1.5 text-[14px] text-[#2E2823]">
                   求职方向：{PROFILE.role} · {PROFILE.cities}
                 </div>
-                <div className="mt-0.5 text-[13px] text-ink-muted">
+                <div className="mt-1 text-[13px] text-[#3D3630]">
                   {PROFILE.languageNote}
                 </div>
               </div>
 
-              <div className="border-t border-rule pt-4">
-                <div className="text-[13px] font-bold text-ink-muted mb-2">
-                  联系邮箱（公开网页隐藏手机号，下载 PDF 版含完整联系方式）
+              <div className="border-t border-[#15120F]/18 pt-5">
+                <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#3D3630] mb-2">
+                  EMAIL · 公开网页隐藏手机号，下载 PDF 版含完整联系方式
                 </div>
-                <EmailCopyButton />
+                <EmailCopyButton theme="light" />
               </div>
-            </div>
-          </div>
-
-          {/* 4 Capability Pillars */}
-          <div className="mt-12 world-plane-light p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {CAPABILITIES.map((cap) => (
-              <div
-                key={cap.code}
-                className={`border-t pt-4 ${
-                  cap.tag === "主力" ? "border-accent border-t-2" : "border-ink-title"
-                }`}
-              >
-                <div className="flex items-baseline justify-between text-[13px] font-bold tabular-nums">
-                  <span className="text-ink-muted">{cap.code}</span>
-                  {cap.tag && (
-                    <span
-                      className={
-                        cap.tag === "主力" ? "text-accent" : "text-ink-title"
-                      }
-                    >
-                      {cap.tag}
-                    </span>
-                  )}
-                </div>
-                <h2 className="mt-2 text-[17px] font-bold text-ink-title">
-                  {cap.title}
-                </h2>
-                <p className="mt-1.5 text-[14px] text-ink-body">{cap.desc}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* AI Collaboration Loop Strip */}
-          <div className="mt-8 border-y border-rule bg-paper/85 px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 text-[14px]">
-            <span className="font-bold text-ink-title">AI 协作与工程交付</span>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-ink-body">
-              <span>
-                <b className="text-ink-title">协同闭环：</b>
-                <span className="font-bold text-accent">{PROFILE.aiLoop}</span>
-              </span>
-              <span>
-                <b className="text-ink-title">原型与工具：</b>
-                {PROFILE.workflowTools}
-              </span>
             </div>
           </div>
         </div>
-      </section>
+      </MonographBand>
 
-      {/* 5 Projects Outcome & Boundary Ledger */}
-      <section className="border-b border-rule bg-paper">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-12 lg:py-16">
-          <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
-            五项案例成果与真实边界总表
-          </h2>
+      {/* Band 2: Travertine — 4 Unboxed Capability Columns + AI Loop Strip */}
+      <MonographBand tone="light" surface="alt">
+        <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7A3B1E]">
+          CAPABILITIES · 四项核心能力闭环
+        </div>
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {CAPABILITIES.map((cap) => (
+            <div
+              key={cap.code}
+              className={cn(
+                "pt-4 border-t",
+                cap.tag === "主力"
+                  ? "border-t-2 border-[#7A3B1E]"
+                  : "border-[#15120F]/35"
+              )}
+            >
+              <div className="flex items-baseline justify-between font-mono text-[12px] font-bold tabular-nums">
+                <span className="text-[#3D3630]">{cap.code}</span>
+                {cap.tag && (
+                  <span
+                    className={
+                      cap.tag === "主力" ? "text-[#7A3B1E]" : "text-[#15120F]"
+                    }
+                  >
+                    {cap.tag}
+                  </span>
+                )}
+              </div>
+              <h2 className="mt-2.5 text-[18px] font-bold text-[#15120F]">
+                {cap.title}
+              </h2>
+              <p className="mt-2 text-[14px] leading-[1.68] text-[#2E2823]">
+                {cap.desc}
+              </p>
+            </div>
+          ))}
+        </div>
 
-          {/* Desktop Table */}
-          <div className="hidden md:block mt-6 overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[14px]">
-              <thead>
-                <tr className="border-t-[1.5px] border-ink-title border-b border-rule-mid text-[13px] text-ink-sub">
-                  <th className="py-2.5 pr-4 w-[210px]">项目</th>
-                  <th className="py-2.5 pr-4 w-[100px]">阶段</th>
-                  <th className="py-2.5 pr-4 w-[320px]">核心交付物</th>
-                  <th className="py-2.5 pr-4">个人关键贡献与能力落点</th>
-                  <th className="py-2.5 text-right w-[90px]">详情</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PROJECTS.map((p) => (
-                  <tr key={p.slug} className="border-b border-rule-soft align-top">
-                    <td className="py-3.5 pr-4 font-bold text-ink-title tabular-nums">
-                      {p.num} · {p.shortTitle}
-                    </td>
-                    <td className="py-3.5 pr-4">
-                      <span
-                        className={`inline-block px-2 py-0.5 text-[13px] font-bold border ${
-                          p.stage === "已交付" || p.stage === "已公开"
-                            ? "bg-ink-title border-ink-title text-paper"
-                            : "border-rule text-ink-sub"
-                        }`}
-                      >
-                        {p.stage}
-                      </span>
-                    </td>
-                    <td className="py-3.5 pr-4 text-ink-body">{p.deliverables}</td>
-                    <td className="py-3.5 pr-4 text-ink-body">{p.contribution}</td>
-                    <td className="py-3.5 text-right">
-                      <Link
-                        to={p.path}
-                        className="swiss-link font-bold inline-flex items-center gap-1"
-                      >
-                        <span>进入</span>
-                        <ArrowRight size={13} weight="bold" aria-hidden="true" />
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {/* AI Collaboration Loop Strip */}
+        <div className="mt-12 border-y border-[#15120F]/25 py-4 flex flex-wrap items-center justify-between gap-4 text-[14px]">
+          <span className="font-mono text-[12px] uppercase tracking-[0.12em] font-bold text-[#15120F]">
+            AI WORKFLOW · AI 协作与工程交付
+          </span>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-[#2E2823]">
+            <span>
+              <strong className="font-bold text-[#15120F]">协同闭环：</strong>
+              <strong className="font-bold text-[#7A3B1E]">
+                {PROFILE.aiLoop}
+              </strong>
+            </span>
+            <span>
+              <strong className="font-bold text-[#15120F]">原型与工具：</strong>
+              {PROFILE.workflowTools}
+            </span>
           </div>
+        </div>
+      </MonographBand>
 
-          {/* Mobile Structured Cards */}
-          <div className="md:hidden mt-6 space-y-4">
-            {PROJECTS.map((p) => (
-              <div
-                key={p.slug}
-                className="border-t-[1.5px] border-ink-title bg-plate p-4 border-x border-b border-rule-soft"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[16px] font-bold text-ink-title tabular-nums">
-                    {p.num} · {p.shortTitle}
-                  </span>
-                  <span className="text-[13px] font-bold text-accent">
-                    {p.stage}
-                  </span>
-                </div>
-                <p className="mt-2 text-[14px] text-ink-body">
-                  <b>交付物：</b>
-                  {p.deliverables}
-                </p>
-                <p className="mt-1 text-[14px] text-ink-body">
-                  <b>个人贡献：</b>
-                  {p.contribution}
-                </p>
-                <Link
-                  to={p.path}
-                  className="mt-3 min-h-[44px] inline-flex items-center gap-1.5 font-bold text-[14px] text-accent"
+      {/* Band 3: Warm Sand — 5-Work Outcome & Boundary Index */}
+      <MonographBand tone="light">
+        <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7A3B1E]">
+          OUTCOME & BOUNDARY INDEX · 01 — 05
+        </div>
+        <h2 className="mt-2 text-[26px] sm:text-[34px] font-bold tracking-[-0.025em] text-[#15120F]">
+          五项案例成果与真实边界总表
+        </h2>
+
+        {/* Responsive Desktop Table */}
+        <div className="hidden md:block mt-8 overflow-x-auto">
+          <table className="w-full border-collapse text-left text-[14px]">
+            <thead>
+              <tr className="border-t-[1.5px] border-[#15120F] border-b border-[#15120F]/25 font-mono text-[11px] uppercase tracking-[0.12em] text-[#3D3630]">
+                <th className="py-3 pr-4 w-[210px]">项目</th>
+                <th className="py-3 pr-4 w-[110px]">阶段</th>
+                <th className="py-3 pr-4 w-[310px]">核心交付物</th>
+                <th className="py-3 pr-4">个人关键贡献与能力落点</th>
+                <th className="py-3 text-right w-[100px]">详情</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PROJECTS.map((p) => (
+                <tr
+                  key={p.slug}
+                  className="border-b border-[#15120F]/15 align-top hover:bg-[#F6F2EB]/60 transition-colors"
                 >
-                  <span>进入完整案例</span>
-                  <ArrowRight size={14} weight="bold" aria-hidden="true" />
-                </Link>
-              </div>
-            ))}
-          </div>
+                  <td className="py-4 pr-4 font-bold text-[#15120F] tabular-nums">
+                    {p.num} · {p.shortTitle}
+                  </td>
+                  <td className="py-4 pr-4">
+                    <span
+                      className={cn(
+                        "inline-block px-2.5 py-0.5 font-mono text-[11px] font-medium border",
+                        p.stage === "已交付" || p.stage === "已公开"
+                          ? "bg-[#15120F] border-[#15120F] text-[#F2EEE8]"
+                          : "border-[#15120F]/30 text-[#2E2823]"
+                      )}
+                    >
+                      {p.stage}
+                    </span>
+                  </td>
+                  <td className="py-4 pr-4 text-[#2E2823] leading-relaxed">
+                    {p.deliverables}
+                  </td>
+                  <td className="py-4 pr-4 text-[#2E2823] leading-relaxed">
+                    {p.contribution}
+                  </td>
+                  <td className="py-4 text-right">
+                    <a
+                      href={p.path}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateWithCurtain(p.path, `${p.num} · ${p.shortTitle}`);
+                      }}
+                      className="min-h-[44px] inline-flex items-center justify-end gap-1.5 font-bold text-[#7A3B1E] hover:text-[#15120F] transition-colors"
+                    >
+                      <span>进入</span>
+                      <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </section>
 
-      {/* PDF Download Center & Live Links */}
-      <section className="bg-paper-alt/60">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        {/* Clean Mobile Layout */}
+        <div className="md:hidden mt-8 border-t border-[#15120F]/30 divide-y divide-[#15120F]/18">
+          {PROJECTS.map((p) => (
+            <div key={p.slug} className="py-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[16px] font-bold text-[#15120F] tabular-nums">
+                  {p.num} · {p.shortTitle}
+                </span>
+                <span className="font-mono text-[12px] font-bold text-[#7A3B1E]">
+                  {p.stage}
+                </span>
+              </div>
+              <p className="mt-2.5 text-[14px] leading-relaxed text-[#2E2823]">
+                <strong className="font-bold text-[#15120F]">交付物：</strong>
+                {p.deliverables}
+              </p>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-[#2E2823]">
+                <strong className="font-bold text-[#15120F]">个人贡献：</strong>
+                {p.contribution}
+              </p>
+              <a
+                href={p.path}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateWithCurtain(p.path, `${p.num} · ${p.shortTitle}`);
+                }}
+                className="mt-3 min-h-[44px] inline-flex items-center gap-1.5 font-bold text-[14px] text-[#7A3B1E]"
+              >
+                <span>进入完整案例</span>
+                <ArrowRight size={14} weight="bold" aria-hidden="true" />
+              </a>
+            </div>
+          ))}
+        </div>
+      </MonographBand>
+
+      {/* Band 4: Obsidian Darkroom PDF Vault & 5 External Live/Repo Links */}
+      <MonographBand tone="dark">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          {/* Darkroom PDF Vault */}
           <div className="lg:col-span-6">
-            <h2 className="text-[22px] sm:text-[26px] font-bold text-ink-title">
-              PDF 资料下载中心
+            <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D88A66]">
+              DARKROOM VAULT · PDF 资料下载中心
+            </div>
+            <h2 className="mt-2 text-[24px] sm:text-[28px] font-bold text-[#F2EEE8]">
+              完整离线归档与用研报告
             </h2>
-            <p className="mt-2 text-[14px] text-ink-body">
-              适合离线传阅、打印或企业内推附件上传。
+            <p className="mt-2 text-[14px] text-[#A89F95]">
+              适合离线传阅、打印或企业内推附件上传（PDF 含完整投递联系方式）。
             </p>
-            <div className="mt-5 flex flex-col gap-4">
+
+            <div className="mt-6 border-t border-[#F2EEE8]/22 divide-y divide-[#F2EEE8]/15">
               {DOWNLOAD_ASSETS.map((doc) => (
                 <a
                   key={doc.id}
                   href={doc.href}
                   download={doc.filename}
-                  className="paper-sheet border border-ink-title p-4 flex items-center justify-between gap-4 hover:border-accent hover:bg-paper transition-colors"
+                  className="py-5 min-h-[44px] flex items-center justify-between gap-4 group hover:bg-[#161412] transition-colors px-2 -mx-2"
                 >
                   <div>
-                    <div className="text-[16px] font-bold text-ink-title">
+                    <div className="text-[16px] font-bold text-[#F2EEE8] group-hover:text-[#D88A66] transition-colors">
                       {doc.title}
                     </div>
-                    <p className="mt-1 text-[13px] text-ink-body">
+                    <p className="mt-1 text-[13px] text-[#D8D1C7]">
                       {doc.subtitle}
                     </p>
-                    <div className="mt-1 text-[13px] font-bold text-ink-muted tabular-nums">
+                    <div className="mt-1.5 font-mono text-[12px] text-[#D88A66] tabular-nums">
                       {doc.pages} · {doc.size}
                     </div>
                   </div>
                   <DownloadSimple
                     size={22}
                     weight="bold"
-                    className="text-accent shrink-0"
+                    className="text-[#D88A66] shrink-0"
                     aria-hidden="true"
                   />
                 </a>
@@ -267,32 +285,39 @@ export function AboutPage() {
             </div>
           </div>
 
+          {/* 5 External Live & Repo Links */}
           <div className="lg:col-span-6">
-            <h2 className="text-[22px] sm:text-[26px] font-bold text-ink-title">
-              在线可交互站与公开代码仓库
+            <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D88A66]">
+              PUBLIC ARTIFACTS · 在线可交互站与公开代码仓库
+            </div>
+            <h2 className="mt-2 text-[24px] sm:text-[28px] font-bold text-[#F2EEE8]">
+              五项可公开核验链接
             </h2>
-            <p className="mt-2 text-[14px] text-ink-body">
+            <p className="mt-2 text-[14px] text-[#A89F95]">
               所有线上站点与开源代码均保持公开可查。
             </p>
-            <div className="mt-5 border-t-[1.5px] border-ink-title">
+
+            <div className="mt-6 border-t border-[#F2EEE8]/22 divide-y divide-[#F2EEE8]/15">
               {EXTERNAL_LINKS.map((item) => (
                 <a
                   key={item.url}
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[52px] py-3 border-b border-rule flex items-center justify-between gap-4 group"
+                  className="min-h-[56px] py-3.5 flex items-center justify-between gap-4 group hover:bg-[#161412] transition-colors px-2 -mx-2"
                 >
                   <div>
-                    <div className="text-[15px] font-bold text-ink-title group-hover:text-accent transition-colors tabular-nums">
+                    <div className="font-mono text-[14px] sm:text-[15px] font-bold text-[#F2EEE8] group-hover:text-[#D88A66] transition-colors tabular-nums">
                       {item.label}
                     </div>
-                    <div className="text-[13px] text-ink-muted">{item.note}</div>
+                    <div className="text-[13px] text-[#A89F95] mt-0.5">
+                      {item.note}
+                    </div>
                   </div>
                   <ArrowUpRight
                     size={18}
                     weight="bold"
-                    className="text-ink-muted group-hover:text-accent shrink-0"
+                    className="text-[#A89F95] group-hover:text-[#D88A66] shrink-0"
                     aria-hidden="true"
                   />
                 </a>
@@ -300,7 +325,28 @@ export function AboutPage() {
             </div>
           </div>
         </div>
-      </section>
-    </div>
+
+        {/* Minimal Curator Footer */}
+        <div className="mt-16 pt-8 border-t border-[#F2EEE8]/15 flex flex-wrap items-center justify-between gap-6">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="font-mono text-[12px] text-[#F2EEE8]">
+              YUAN YE · 袁烨
+            </span>
+            <EmailCopyButton theme="dark" compact />
+          </div>
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateWithCurtain("/", "INDEX · 作品集首页");
+            }}
+            className="min-h-[44px] inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#D88A66] hover:text-[#F2EEE8] transition-colors"
+          >
+            <span>返回作品集首页 · INDEX</span>
+            <ArrowRight size={14} weight="bold" aria-hidden="true" />
+          </a>
+        </div>
+      </MonographBand>
+    </article>
   );
 }

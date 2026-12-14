@@ -73,8 +73,8 @@ export const PROJECTS: ProjectMeta[] = [
     period: "2026 · v0.3.0",
     role: "独立撰写与系统验证",
     summary:
-      "破解「审美凭感觉、AI 出页失控」困境，用 7 步流水线、4 道硬门禁与 166 色实测阈值约束人机产出，并直接驱动本作品集站点。",
-    outcome: "GitHub 公开可运行 · 本站点自证落成",
+      "破解「审美凭感觉、AI 出页失控」困境，用 7 步流水线、4 道硬门禁与 166 色实测阈值约束人机产出，直接驱动 KKH 工具站与个人前端工程工作流（实测对比度 ≥ 4.74:1 AA）。",
+    outcome: "GitHub 公开可运行 · KKH 工具站与个人前端工程工作流（实测对比度 ≥ 4.74:1 AA）",
     deliverables: "GitHub 公开仓库、1.9 万字规则、166 色实测库、18 次提交",
     contribution: "把主观审美写成 4 道可拒硬门禁，用于对齐研发与约束 AI 生成前端界面",
     coverImage: "/images/kkh/01-prems-site.png",

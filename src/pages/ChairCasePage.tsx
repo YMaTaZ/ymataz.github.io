@@ -1,10 +1,10 @@
+import { EditorialPlate } from "@/components/monograph/EditorialPlate";
 import {
-  CaseWorldLayout,
+  MonographBand,
+  MonographLayout,
   type ChapterItem,
-} from "../components/spatial/CaseWorldLayout";
-import { Plate } from "../components/Plate";
-import { getProjectBySlug } from "../data/projects";
-import { CASE_WORLDS } from "../data/worlds";
+} from "@/components/monograph/MonographLayout";
+import { cn } from "@/lib/utils";
 
 const CHAPTERS: ChapterItem[] = [
   { id: "chair-insight", label: "三段提问推翻预设" },
@@ -41,20 +41,38 @@ const EVOLUTION_ROUNDS = [
 
 const FIVE_COMPONENTS = [
   { num: "01", name: "壳体", desc: "应对新加坡烈日与阵雨的顶部庇护结构" },
-  { num: "02", name: "幻彩板", desc: "过滤强眩光并形成轻松的公共空间辨识度" },
+  {
+    num: "02",
+    name: "幻彩板",
+    desc: "过滤强眩光并形成轻松的公共空间辨识度",
+  },
   { num: "03", name: "木条座面", desc: "透气快干且兼顾圆弧边缘防撞" },
-  { num: "04", name: "拱洞底座", desc: "直接回应发现 ②，给宠物穿行遮蔽与防踩踏安全区", accent: true },
-  { num: "05", name: "拴绳孔", desc: "直接回应发现 ①③，让久歇人手得到解放", accent: true },
+  {
+    num: "04",
+    name: "拱洞底座",
+    desc: "直接回应发现 ②，给宠物穿行遮蔽与防踩踏安全区",
+    accent: true,
+  },
+  {
+    num: "05",
+    name: "拴绳孔",
+    desc: "直接回应发现 ①③，让久歇人手得到解放",
+    accent: true,
+  },
 ];
 
 export function ChairCasePage() {
-  const project = getProjectBySlug("pet-bench");
+  const evolutionGallery = EVOLUTION_ROUNDS.map((item) => ({
+    src: item.src,
+    alt: item.alt,
+    plateCode: item.round,
+    caption: `${item.round} · ${item.title}：${item.alt.replace(/^第 \d 轮：/, "")}`,
+  }));
 
   return (
-    <CaseWorldLayout
-      project={project}
-      world={CASE_WORLDS["pet-bench"]}
-      heroId="chair-hero"
+    <MonographLayout
+      slug="pet-bench"
+      defaultBandTone="light"
       headline="推翻「给宠物加座」误判，把研究落成五个构件。"
       lead="SUTD 社会科学课 1 周城市设施课题，面向新加坡遛宠群体设计人宠共享公共座椅概念。初始预设想为宠物单独加座，但通过 10 位遛宠者访谈与宠物店田野核实，发现真正痛点在于遮阳、防踩踏与解放双手，于是推翻初案重译为五个实体功能构件。"
       heroCaption="课程交付概念图（由本人输出结构与材质描述、AI 生成渲染）"
@@ -83,94 +101,145 @@ export function ChairCasePage() {
         },
       ]}
     >
-      <section id="chair-insight" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
-        <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
+      {/* Chapter 1: 3-Stage Interview Funnel */}
+      <MonographBand id="chair-insight" tone="light">
+        <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7A3B1E]">
+          CHAPTER 01 · FIELD INTERVIEW FUNNEL
+        </div>
+        <h2 className="mt-2 text-[26px] sm:text-[34px] font-bold tracking-[-0.025em] text-[#15120F]">
           如何破解「偏好太模糊」：三段递进提问推翻初始预设
         </h2>
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="border-t-[1.5px] border-ink-title pt-4">
-            <div className="text-[13px] font-bold text-ink-muted">提问 ① · 现状</div>
-            <h3 className="mt-1 text-[16px] font-bold text-ink-title">
+
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="border-t border-[#15120F]/30 pt-4">
+            <div className="font-mono text-[12px] font-bold text-[#3D3630]">
+              提问 ① · 现状
+            </div>
+            <h3 className="mt-1.5 text-[18px] font-bold text-[#15120F]">
               遛宠途中是否有稳定歇脚点？
             </h3>
-            <p className="mt-2 text-[14px] text-ink-body">
+            <p className="mt-2.5 text-[14px] leading-[1.7] text-[#2E2823]">
               发现牵绳状态下无法双手腾空处理随身物品或饮水，解放双手是刚性高频需求。
             </p>
           </div>
-          <div className="border-t-2 border-accent pt-4">
-            <div className="text-[13px] font-bold text-accent">提问 ② · 想象</div>
-            <h3 className="mt-1 text-[16px] font-bold text-ink-title">
+
+          <div className="border-t-2 border-[#7A3B1E] pt-4">
+            <div className="font-mono text-[12px] font-bold text-[#7A3B1E]">
+              提问 ② · 想象
+            </div>
+            <h3 className="mt-1.5 text-[18px] font-bold text-[#15120F]">
               是否愿意与宠物共享同一遮蔽空间？
             </h3>
-            <p className="mt-2 text-[14px] text-ink-body">
+            <p className="mt-2.5 text-[14px] leading-[1.7] text-[#2E2823]">
               推翻「独立加座」假设：宠物不愿被孤立在陌生高台，而是倾向贴近主人脚边钻入下方庇护。
             </p>
           </div>
-          <div className="border-t-[1.5px] border-ink-title pt-4">
-            <div className="text-[13px] font-bold text-ink-muted">提问 ③ · 量纲</div>
-            <h3 className="mt-1 text-[16px] font-bold text-ink-title">
+
+          <div className="border-t border-[#15120F]/30 pt-4">
+            <div className="font-mono text-[12px] font-bold text-[#3D3630]">
+              提问 ③ · 量纲
+            </div>
+            <h3 className="mt-1.5 text-[18px] font-bold text-[#15120F]">
               出行频率与单次停留时长？
             </h3>
-            <p className="mt-2 text-[14px] text-ink-body">
+            <p className="mt-2.5 text-[14px] leading-[1.7] text-[#2E2823]">
               将主观态度偏好转化为停留量纲参数，并走访本地宠物店核实常见牵绳与清洁约束。
             </p>
           </div>
         </div>
-      </section>
+      </MonographBand>
 
-      <section id="chair-sketch" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
-        <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
+      {/* Chapter 2: Travertine — 5 Components & Hand-Drawn Sketch + AI Render */}
+      <MonographBand
+        id="chair-sketch"
+        tone="light"
+        surface="alt"
+      >
+        <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7A3B1E]">
+          CHAPTER 02 · PHYSICAL TRANSLATION
+        </div>
+        <h2 className="mt-2 text-[26px] sm:text-[34px] font-bold tracking-[-0.025em] text-[#15120F]">
           本人手绘终稿线稿与五个实体构件映射
         </h2>
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-5 gap-4">
+
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
           {FIVE_COMPONENTS.map((comp) => (
             <div
               key={comp.num}
-              className={`border-t pt-3 ${
-                comp.accent ? "border-accent border-t-2" : "border-rule"
-              }`}
+              className={cn(
+                "pt-4 border-t",
+                comp.accent
+                  ? "border-t-2 border-[#7A3B1E]"
+                  : "border-[#15120F]/25"
+              )}
             >
-              <div className="text-[13px] font-bold tabular-nums text-ink-muted">
+              <div
+                className={cn(
+                  "font-mono text-[12px] font-bold tabular-nums",
+                  comp.accent ? "text-[#7A3B1E]" : "text-[#3D3630]"
+                )}
+              >
                 {comp.num}
               </div>
-              <div className="mt-1 text-[16px] font-bold text-ink-title">
+              <div className="mt-1.5 text-[17px] font-bold text-[#15120F]">
                 {comp.name}
               </div>
-              <p className="mt-1 text-[13px] text-ink-body">{comp.desc}</p>
+              <p className="mt-1.5 text-[13px] leading-[1.64] text-[#2E2823]">
+                {comp.desc}
+              </p>
             </div>
           ))}
         </div>
 
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <Plate
+        <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-10">
+          <EditorialPlate
             src="/images/chair/chair_sketch.jpg"
             alt="本人手绘终稿线稿与功能标注"
+            plateCode="DRAWING"
             caption="本人手绘终稿线稿：明确标注挂钩、遮阳、防踩踏、圆弧与易清洁约束。"
           />
-          <Plate
+          <EditorialPlate
             src="/images/chair/chair_final.jpg"
             alt="AI 文生图概念交付效果图"
+            plateCode="CONCEPT RENDER"
             caption="AI 文生图概念渲染：基于左侧本人手绘终稿的结构与材质约束快速可视化。"
             cover
           />
         </div>
-      </section>
+      </MonographBand>
 
-      <section id="chair-evolution" className="scroll-mt-24 world-plane-light p-5 sm:p-7 lg:p-9">
-        <h2 className="text-[24px] sm:text-[28px] font-bold text-ink-title">
+      {/* Chapter 3: 4-Round Evolution Gallery & Honest Boundary */}
+      <MonographBand id="chair-evolution" tone="light">
+        <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#7A3B1E]">
+          CHAPTER 03 · 4-ROUND FORM EVOLUTION
+        </div>
+        <h2 className="mt-2 text-[26px] sm:text-[34px] font-bold tracking-[-0.025em] text-[#15120F]">
           四轮形态演进之后，才是那张线稿
         </h2>
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {EVOLUTION_ROUNDS.map((item) => (
-            <Plate
+
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {EVOLUTION_ROUNDS.map((item, idx) => (
+            <EditorialPlate
               key={item.round}
               src={item.src}
               alt={item.alt}
+              plateCode={item.round}
               caption={`${item.round} · ${item.title}：${item.alt.replace(/^第 \d 轮：/, "")}`}
+              gallery={evolutionGallery}
+              initialGalleryIndex={idx}
             />
           ))}
         </div>
-      </section>
-    </CaseWorldLayout>
+
+        <div className="mt-12 border-t border-[#15120F]/25 pt-6 flex flex-col md:flex-row md:items-baseline justify-between gap-4">
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7A3B1E] shrink-0">
+            SCOPE BOUNDARY · 课程范围诚实声明
+          </span>
+          <p className="text-[14px] leading-[1.68] text-[#2E2823] max-w-[54em]">
+            本案定位为支持性案例，用以证明从 10 人三段访谈与宠物店田野核实中推翻初始假设、并将研究发现转译为具体功能构件的方法能力；无工程尺寸、无实物打样、无场地实测，原始访谈录音记录与田野日记已丢失。
+          </p>
+        </div>
+      </MonographBand>
+    </MonographLayout>
   );
 }

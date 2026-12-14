@@ -101,7 +101,7 @@ export const ARCHIVE_PILLARS: ArchivePillarGroup[] = [
         solution:
           "建立七步流水线与四道可否决硬门禁（大纲单目标、动效主张、空间主张、强调色 ≤ 8%），强制统一 0px 几何直角、400/700 双字重及实色 Hex WCAG AA 对比度阈值。",
         outcome:
-          "仓库于 GitHub 公开可运行，已直接约束建成 KKH 工具站与本作品集全站（实测对比度 ≥ 5.79:1 AA、零静态投影、顶部「自检」可实时核验）。",
+          "仓库于 GitHub 公开可运行，已直接约束建成 KKH 工具站与个人前端工程工作流（实测对比度 ≥ 4.74:1 AA、零静态投影）。",
         routePath: "/work/minimal-design",
         coverImage: "/images/kkh/01-prems-site.png",
         coverAlt: "由规则体系约束重建的 KKH PREMs 工具站框架",

@@ -156,15 +156,15 @@ export const EXTERNAL_LINKS: ExternalLinkItem[] = [
 ];
 
 export const DESIGN_TOKENS_AUDIT = [
-  { name: "Paper", role: "主纸面底", hex: "#EFEBE1", ratioOnPaper: "—", ratioOnPlate: "—" },
-  { name: "Paper Alt", role: "次级纸面", hex: "#E6E1D5", ratioOnPaper: "—", ratioOnPlate: "—" },
-  { name: "Plate", role: "图版衬底", hex: "#F8F5EE", ratioOnPaper: "—", ratioOnPlate: "—" },
-  { name: "Ink Title", role: "主标题墨", hex: "#21201E", ratioOnPaper: "13.7:1", ratioOnPlate: "15.0:1" },
-  { name: "Ink Sub", role: "副标题墨", hex: "#2C2B28", ratioOnPaper: "11.8:1", ratioOnPlate: "12.9:1" },
-  { name: "Ink Body", role: "正文墨色", hex: "#353430", ratioOnPaper: "10.3:1", ratioOnPlate: "11.3:1" },
-  { name: "Ink Muted", role: "辅助元信息", hex: "#57544D", ratioOnPaper: "6.35:1", ratioOnPlate: "6.95:1" },
-  { name: "Accent", role: "唯一朱红", hex: "#A6342B", ratioOnPaper: "5.62:1", ratioOnPlate: "6.15:1" },
-  { name: "Rule", role: "结构主线", hex: "#C3BEB2", ratioOnPaper: "—", ratioOnPlate: "—" },
-  { name: "Rule Soft", role: "次级细线", hex: "#DDD8CC", ratioOnPaper: "—", ratioOnPlate: "—" },
-  { name: "Dark Stage", role: "暗房展台", hex: "#1A1A1A", ratioOnPaper: "14.6:1", ratioOnPlate: "16.0:1" },
+  { name: "Obsidian", role: "暗域主石面", hex: "#0E0D0C", ratioOnPaper: "17.0:1", ratioOnPlate: "18.8:1" },
+  { name: "Obsidian Elev", role: "暗域台面", hex: "#161412", ratioOnPaper: "15.1:1", ratioOnPlate: "16.8:1" },
+  { name: "Warm Sand", role: "明域洞石底", hex: "#EDE6DC", ratioOnPaper: "—", ratioOnPlate: "—" },
+  { name: "Travertine", role: "次级洞石", hex: "#E3DACD", ratioOnPaper: "—", ratioOnPlate: "—" },
+  { name: "Plate", role: "图版托盘", hex: "#F6F2EB", ratioOnPaper: "—", ratioOnPlate: "—" },
+  { name: "Ivory", role: "暗域主文字", hex: "#F2EEE8", ratioOnPaper: "16.6:1 (暗域)", ratioOnPlate: "15.9:1 (台面)" },
+  { name: "Stone", role: "暗域元信息", hex: "#A89F95", ratioOnPaper: "7.09:1 (暗域)", ratioOnPlate: "7.05:1 (台面)" },
+  { name: "Espresso", role: "明域主标题", hex: "#15120F", ratioOnPaper: "14.8:1", ratioOnPlate: "16.7:1" },
+  { name: "Charcoal", role: "明域正文墨", hex: "#2E2823", ratioOnPaper: "11.7:1", ratioOnPlate: "13.0:1" },
+  { name: "Terracotta Deep", role: "明域赤陶主色", hex: "#924B2B", ratioOnPaper: "5.21:1", ratioOnPlate: "5.77:1" },
+  { name: "Terracotta Bright", role: "暗域铜陶高亮", hex: "#D88A66", ratioOnPaper: "7.16:1 (暗域)", ratioOnPlate: "6.84:1 (台面)" },
 ];
