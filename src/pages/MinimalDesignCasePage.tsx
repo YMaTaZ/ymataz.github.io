@@ -178,7 +178,7 @@ export function MinimalDesignCasePage() {
       defaultBandTone="light"
       headline="把审美写成硬门禁：既对齐研发，更管住 AI 出图。"
       lead="独立开源的人机共用前端与 UI 决策规则库（18,974 字符 · 13 节 · 166 色实测色板 · 18 次提交）。无论研设协同还是 AI 直接生成页面，都容易因缺硬标准而滑向泛滥样板页；通过七步流水线与四道硬门禁，把主观审美转成 AI 与前端必须遵守的可拒阈值。"
-      heroCaption="由同一规则体系约束建成的 KKH 工具站入口页，并结合无头浏览器自动对比度与排版验收流运行"
+      heroCaption="YMaTaZ/frontend-assets · 18,974 字符人机共用 UI 规则库、四道硬门禁与 166 色实测对比度体系"
       boundaryNote="全部阈值、四道门禁与 166 色实测色板口径由本人定夺（LLM 仅辅助长文结构整理）；它证明规则可以被工程化编写并在 KKH 工具站等个人前端工程流中稳定跑通，尚未引入外部跨团队长期协作验证。"
       chapters={CHAPTERS}
       ledger={[

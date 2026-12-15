@@ -103,8 +103,8 @@ export const ARCHIVE_PILLARS: ArchivePillarGroup[] = [
         outcome:
           "仓库于 GitHub 公开可运行，已直接约束建成 KKH 工具站与个人前端工程工作流（实测对比度 ≥ 4.74:1 AA、零静态投影）。",
         routePath: "/work/minimal-design",
-        coverImage: "/images/kkh/01-prems-site.png",
-        coverAlt: "由规则体系约束重建的 KKH PREMs 工具站框架",
+        coverImage: "/images/minimal-design/md-rules-specimen.png",
+        coverAlt: "minimal-design 规则库：七步四门禁流水线、硬阈值与 166 色实测面板",
         metricsBadge: "1.9 万字 · 166 色",
       },
       {

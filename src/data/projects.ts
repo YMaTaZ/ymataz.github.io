@@ -77,8 +77,8 @@ export const PROJECTS: ProjectMeta[] = [
     outcome: "GitHub 公开可运行 · KKH 工具站与个人前端工程工作流（实测对比度 ≥ 4.74:1 AA）",
     deliverables: "GitHub 公开仓库、1.9 万字规则、166 色实测库、18 次提交",
     contribution: "把主观审美写成 4 道可拒硬门禁，用于对齐研发与约束 AI 生成前端界面",
-    coverImage: "/images/kkh/01-prems-site.png",
-    coverAlt: "由规则体系约束重建的 KKH PREMs 工具站框架",
+    coverImage: "/images/minimal-design/md-rules-specimen.png",
+    coverAlt: "minimal-design 规则库：七步四门禁流水线、硬阈值与 166 色实测面板",
     repoUrl: "https://github.com/YMaTaZ/frontend-assets",
   },
   {

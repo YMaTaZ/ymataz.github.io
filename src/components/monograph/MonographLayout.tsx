@@ -136,18 +136,7 @@ export function MonographLayout({
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none select-none overflow-hidden"
         >
-          {!coverFailed && chamber.coverImage && (
-            <img
-              src={chamber.coverImage}
-              alt=""
-              loading="eager"
-              decoding="async"
-              onError={() => setCoverFailed(true)}
-              className="absolute inset-0 w-full h-full object-cover object-center opacity-25 scale-[1.03]"
-            />
-          )}
-
-          {!videoFailed && chamber.filmSrc && (
+          {!videoFailed && chamber.filmSrc ? (
             <video
               src={chamber.filmSrc}
               poster={chamber.filmPoster}
@@ -157,8 +146,20 @@ export function MonographLayout({
               playsInline
               preload="metadata"
               onError={() => setVideoFailed(true)}
-              className="absolute inset-0 w-full h-full object-cover object-center opacity-55"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-70"
             />
+          ) : (
+            !coverFailed &&
+            (chamber.filmPoster || chamber.coverImage) && (
+              <img
+                src={chamber.filmPoster || chamber.coverImage}
+                alt=""
+                loading="eager"
+                decoding="async"
+                onError={() => setCoverFailed(true)}
+                className="absolute inset-0 w-full h-full object-cover object-center opacity-60 scale-[1.03]"
+              />
+            )
           )}
 
           {/* Directional Obsidian legibility veils for AAA contrast */}

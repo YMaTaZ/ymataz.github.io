@@ -195,8 +195,8 @@ export const CHAMBER_WORKS: ChamberWork[] = [
     ],
     filmSrc: "/media/arch/work-03-md.mp4",
     filmPoster: "/media/arch/work-03-md-poster.webp",
-    coverImage: "/images/kkh/01-prems-site.png",
-    coverAlt: "由规则体系约束重建的 KKH PREMs 工具站框架",
+    coverImage: "/images/minimal-design/md-rules-specimen.png",
+    coverAlt: "minimal-design 规则库：七步四门禁流水线、硬阈值与 166 色实测面板",
     repoUrl: "https://github.com/YMaTaZ/frontend-assets",
     theme: {
       bg: "#141210",
